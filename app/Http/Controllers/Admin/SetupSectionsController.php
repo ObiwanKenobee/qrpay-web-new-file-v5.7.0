@@ -10,6 +10,7 @@ use App\Models\Admin\Language;
 use App\Models\Admin\SiteSections;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Support\SiteSectionRegistry;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -32,151 +33,16 @@ class SetupSectionsController extends Controller
      * @param string $type
      * @return string
      */
-    public function section($slug,$type) {
-        $sections = [
-            'auth-section'    => [
-                'view'      => "authView",
-                'update'    => "authUpdate",
-            ],
-            'app-section'    => [
-                'view'      => "appView",
-                'update'    => "appUpdate",
-            ],
-            'agent-app'    => [
-                'view'      => "agentAppView",
-                'update'    => "agentAppUpdate",
-            ],
-            'merchant-app'    => [
-                'view'      => "merchantAppView",
-                'update'    => "merchantAppUpdate",
-            ],
-            'banner'    => [
-                'view'      => "bannerView",
-                'update'    => "bannerUpdate",
-            ],
-            'agent-section'    => [
-                'view'          => "agentSectionView",
-                'update'        => "agentSectionUpdate",
-                'itemStore'     => "agentSectionItemStore",
-                'itemUpdate'    => "agentSectionItemUpdate",
-                'itemDelete'    => "agentSectionItemDelete",
-            ],
-            'merchant-section'    => [
-                'view'      => "merchantView",
-                'update'    => "merchantUpdate",
-                'itemStore'     => "merchantItemStore",
-                'itemUpdate'    => "merchantItemUpdate",
-                'itemDelete'    => "merchantItemDelete",
-            ],
-            'developer-introduction'    => [
-                'view'      => "developerIntroView",
-                'update'    => "developerIntroUpdate"
-            ],
-            'banner-floting'  => [
-                'view'      => "bannerFlotingView",
-                'update'    => "bannerFlotingUpdate",
-                'itemStore'     => "bannerFlotingItemStore",
-                'itemUpdate'    => "bannerFlotingItemUpdate",
-                'itemDelete'    => "bannerFlotingItemDelete",
-            ],
-            'about-section'  => [
-                'view'      => "aboutView",
-                'update'    => "aboutUpdate",
-                'itemStore'     => "aboutItemStore",
-                'itemUpdate'    => "aboutItemUpdate",
-                'itemDelete'    => "aboutItemDelete",
-            ],
-            'pricing-section'  => [
-                'view'      => "pricingView",
-                'update'    => "pricingUpdate",
-            ],
-            'work-section'  => [
-                'view'      => "workView",
-                'update'    => "workUpdate",
-                'itemStore'     => "workItemStore",
-                'itemUpdate'    => "workItemUpdate",
-                'itemDelete'    => "workItemDelete",
-            ],
-            'security-section'  => [
-                'view'      => "securityView",
-                'update'    => "securityUpdate",
-                'itemStore'     => "securityItemStore",
-                'itemUpdate'    => "securityItemUpdate",
-                'itemDelete'    => "securityItemDelete",
-            ],
-            'overview-section'    => [
-                'view'      => "overviewView",
-                'update'    => "overviewUpdate",
-            ],
-            'why-choose-section'  => [
-                'view'      => "chooseView",
-                'update'    => "chooseUpdate",
-                'itemStore'     => "chooseItemStore",
-                'itemUpdate'    => "chooseItemUpdate",
-                'itemDelete'    => "chooseItemDelete",
-            ],
-            'brand-section'  => [
-                'view'          => "brandView",
-                'update'        => "brandUpdate",
-                'itemStore'     => "brandItemStore",
-                'itemUpdate'    => "brandItemUpdate",
-                'itemDelete'    => "brandItemDelete",
-            ],
-            'service-section'  => [
-                'view'      => "serviceView",
-                'update'    => "serviceUpdate",
-                'itemStore'     => "serviceItemStore",
-                'itemUpdate'    => "serviceItemUpdate",
-                'itemDelete'    => "serviceItemDelete",
-            ],
-            'faq-section'  => [
-                'view'      => "faqView",
-                'update'    => "faqUpdate",
-                'itemStore'     => "faqItemStore",
-                'itemUpdate'    => "faqItemUpdate",
-                'itemDelete'    => "faqItemDelete",
-            ],
-            'developer-faq'  => [
-                'view'      => "developerFaqView",
-                'update'    => "developerFaqUpdate",
-                'itemStore'     => "developerFaqItemStore",
-                'itemUpdate'    => "developerFaqItemUpdate",
-                'itemDelete'    => "developerFaqItemDelete",
-            ],
-            'testimonials-section'  => [
-                'view'      => "testimonialView",
-                'update'    => "testimonialUpdate",
-                'itemStore'     => "testimonialItemStore",
-                'itemUpdate'    => "testimonialItemUpdate",
-                'itemDelete'    => "testimonialItemDelete",
-            ],
-            'contact-us-section'  => [
-                'view'      => "contactView",
-                'update'    => "contactUpdate"
-            ],
-            'footer-section'  => [
-                'view'      => "footerView",
-                'update'    => "footerUpdate",
-                'itemStore'     => "footerItemStore",
-                'itemUpdate'    => "footerItemUpdate",
-                'itemDelete'    => "footerItemDelete",
-            ],
-            'category'    => [
-                'view'      => "categoryView",
-            ],
-            'blog-section'    => [
-                'view'      => "blogView",
-                'update'    => "blogUpdate",
-            ],
+    public function section($slug,$type)
+    {
+        $next_step = SiteSectionRegistry::resolve($slug, $type);
 
-        ];
+        if ($next_step === null) {
+            abort(404);
+        }
 
-        if(!array_key_exists($slug,$sections)) abort(404);
-        if(!isset($sections[$slug][$type])) abort(404);
-        $next_step = $sections[$slug][$type];
         return $next_step;
     }
-
     /**
      * Method for getting specific step based on incomming request
      * @param string $slug
