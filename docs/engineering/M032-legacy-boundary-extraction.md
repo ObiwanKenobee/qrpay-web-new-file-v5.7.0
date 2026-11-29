@@ -195,6 +195,17 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **D5 verification:** PHP 8.4.24 syntax checks passed for the new batch service, the upload-helper function body and the added failure-injection test method. An isolated PHP smoke test passed for destination restoration, removal of newly created files and rollback-copy cleanup. These checks do not replace the Laravel/PHPUnit run. GitHub Actions still fails before runner steps are allocated; the 17 media feature cases are authored, not passing.
 
+**D6 — Database-aware legacy blog media replacement implemented:**
+
+- Added `App\\Services\\LegacyMedia\\PendingBlogMediaReplacement` to stage new and old blog image paths without deleting either before the database write.
+- Added an optional fourth `$delete_staged_files = true` argument to `upload_files_from_path_dynamic()`. Existing callers keep their current immediate Fileholder cleanup behavior; the blog create/update paths pass `false` and defer staging deletion.
+- `blogItemStore()` and `blogItemUpdate()` now upload without passing the old filename to the helper, then persist the blog record inside `DB::transaction()`.
+- On create/update failure, the coordinator removes the new destination image while preserving the previous image and original staged upload, enabling a retry.
+- After a successful transaction, the coordinator deletes the previous image and the controller cleans the staged Fileholder input. Cleanup failures are logged without undoing a successful database write.
+- Added two fake-storage regression cases covering failed-write rollback and successful post-commit deletion/cleanup. The media lifecycle feature file now contains 19 cases.
+
+**D6 verification:** The changed helper/controller/service and tests have been reviewed in the branch diff. PHPUnit and full Laravel controller integration remain unexecuted; GitHub Actions continues to fail before runner steps are allocated. The D6 feature cases are authored, not passing.
+
 **Remaining media risks and limits:**
 
 - A staging cleanup failure is logged after a successful destination commit; remaining staged assets are not automatically reconciled.
@@ -202,13 +213,13 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 - `imageValidate()` still owns request validation, staging lookup and upload orchestration. The persistence-ordering responsibility has been separated, but image transformation itself is not yet extracted.
 - Rollback and restoration are best-effort if the storage driver itself fails during compensation; failed restores are logged and their local rollback copies are retained where possible.
 - The upload batch is an I/O-level compensation boundary, not a durable transaction. Process interruption can leave rollback copies or partially written destinations for later reconciliation.
-- The batch commits before its caller persists the related database record. Site-section handlers have the separate D3 replacement coordinator, but the legacy blog update flow still needs a DB-aware deferred media commit so a database failure cannot leave it referencing a removed old image.
+- Blog create/update now use a deferred media coordinator around database transactions. Blog deletion still has its legacy delete-file-before-record ordering and is not changed in D6.
 - These changes improve replacement safety but do not yet constitute a complete media-service extraction.
 
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
 - Extract repeated localized content persistence after its update semantics are characterized.
 - Keep file cleanup and database persistence failure behavior explicit.
-- Add tests for storage-driver failure during backup/restore, WebP codec integration and database persistence failure in legacy blog media replacement.
+- Add tests for storage-driver failure during backup/restore, real WebP codec integration, controller-level database failure/retry behavior, and blog deletion ordering.
 
 **Exit:** Media batch writes have explicit commit/rollback behavior and regression cases. Full verification and the remaining integration limits above are still outstanding.
 
