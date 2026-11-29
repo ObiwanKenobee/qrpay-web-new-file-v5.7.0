@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\LegacyMedia;
 
+use Closure;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -62,6 +63,24 @@ final class PendingBlogMediaReplacement
         $this->clear();
 
         return $success;
+    }
+
+    /**
+     * Run the record mutation first, then remove prior media only if it succeeds.
+     *
+     * If the mutation throws, new media is rolled back and prior media is retained.
+     */
+    public function persistThenCommit(Closure $persist): bool
+    {
+        try {
+            $persist();
+        } catch (Throwable $exception) {
+            $this->rollback();
+
+            throw $exception;
+        }
+
+        return $this->commit();
     }
 
     /**
