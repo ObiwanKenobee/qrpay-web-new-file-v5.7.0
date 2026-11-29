@@ -169,7 +169,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -222,7 +222,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -274,7 +274,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -315,7 +315,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -366,7 +366,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -506,7 +506,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -645,7 +645,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -691,7 +691,7 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
-        $this->mediaReplacements->commit();
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
             $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
@@ -873,7 +873,7 @@ public function aboutUpdate(Request $request,$slug) {
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1044,7 +1044,7 @@ public function pricingUpdate(Request $request,$slug) {
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1946,7 +1946,7 @@ public function brandItemStore(Request $request,$slug) {
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1974,7 +1974,7 @@ public function brandItemUpdate(Request $request,$slug) {
         if (!$section->update([
             'value' => $section_values,
         ])) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
 
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
@@ -2090,7 +2090,7 @@ public function testimonialItemStore(Request $request,$slug) {
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2136,7 +2136,7 @@ public function testimonialItemUpdate(Request $request,$slug) {
         if (!$section->update([
             'value' => $section_values,
         ])) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
 
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
@@ -2257,7 +2257,7 @@ public function  footerUpdate(Request $request,$slug) {
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
-            $this->mediaReplacements->rollback();
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
