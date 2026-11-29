@@ -397,7 +397,7 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
                     // Delete Multiple File
                     foreach ($old_files as $item) {
                         $file_link = $save_path.'/'.$item;
-                        delete_file($item);
+                        delete_file($file_link);
                     }
                 } elseif (is_string($old_files)) {
                     // Delete Single File
