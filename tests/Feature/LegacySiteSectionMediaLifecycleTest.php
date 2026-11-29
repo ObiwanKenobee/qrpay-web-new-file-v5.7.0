@@ -340,4 +340,57 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         Storage::assertExists('fileholder/img/failed-upload.png');
     }
 
+
+    public function test_failed_multi_file_batch_restores_existing_destinations_and_retains_staged_and_old_files(): void
+    {
+        Storage::put('fileholder/img/existing.txt', 'replacement content');
+        Storage::put('fileholder/img/new.txt', 'new destination content');
+
+        $image = UploadedFile::fake()->image('conversion-failure.png', 48, 32);
+        $stagedImage = file_get_contents($image->getRealPath());
+        Storage::put('fileholder/img/conversion-failure.png', $stagedImage);
+
+        Storage::put('frontend/images/site-section/existing.txt', 'previous destination content');
+        Storage::put('frontend/images/site-section/old-one.txt', 'previous old asset one');
+        Storage::put('frontend/images/site-section/old-two.txt', 'previous old asset two');
+
+        \\Buglinjo\\LaravelWebp\\Facades\\Webp::shouldReceive('make')
+            ->once()
+            ->andThrow(new \\RuntimeException('forced conversion failure'));
+
+        try {
+            upload_files_from_path_dynamic(
+                [
+                    'fileholder/img/existing.txt',
+                    'fileholder/img/new.txt',
+                    'fileholder/img/conversion-failure.png',
+                ],
+                'site-section',
+                ['old-one.txt', 'old-two.txt']
+            );
+
+            $this->fail('The image conversion failure should abort the entire upload batch.');
+        } catch (\\Exception $exception) {
+            $this->assertSame('An error occurred. Failed to upload file.', $exception->getMessage());
+        }
+
+        // The overwritten destination is restored and the new destination is removed.
+        $this->assertSame(
+            'previous destination content',
+            Storage::get('frontend/images/site-section/existing.txt')
+        );
+        Storage::assertMissing('frontend/images/site-section/new.txt');
+
+        // All original staging inputs remain unchanged and available for retry.
+        $this->assertSame('replacement content', Storage::get('fileholder/img/existing.txt'));
+        $this->assertSame('new destination content', Storage::get('fileholder/img/new.txt'));
+        $this->assertSame($stagedImage, Storage::get('fileholder/img/conversion-failure.png'));
+
+        // Old destination assets are not deleted until the complete batch succeeds.
+        $this->assertSame('previous old asset one', Storage::get('frontend/images/site-section/old-one.txt'));
+        $this->assertSame('previous old asset two', Storage::get('frontend/images/site-section/old-two.txt'));
+
+        $this->assertSame([], Storage::disk('local')->allFiles('temp'));
+    }
+
 }
