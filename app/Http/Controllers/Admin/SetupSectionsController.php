@@ -12,6 +12,7 @@ use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Support\LocalizedContentMapper;
 use App\Services\LegacyMedia\PendingSiteSectionMediaReplacements;
+use App\Services\LegacyMedia\PendingBlogMediaReplacement;
 use App\Support\SiteSectionRegistry;
 use Exception;
 use Illuminate\Http\Request;
@@ -25,7 +26,8 @@ class SetupSectionsController extends Controller
     protected $languages;
 
     public function __construct(
-        private readonly PendingSiteSectionMediaReplacements $mediaReplacements
+        private readonly PendingSiteSectionMediaReplacements $mediaReplacements,
+        private readonly PendingBlogMediaReplacement $blogMediaReplacement
     ) {
         $this->languages = Language::whereNot('code',LanguageConst::NOT_REMOVABLE)->get();
     }
@@ -2527,7 +2529,7 @@ public function blogUpdate(Request $request,$slug) {
 public function blogItemStore(Request $request){
     $validator = Validator::make($request->all(),[
         'category_id'      => 'required|integer',
-        'image'         => 'required|image|mimes:png,jpg,jpeg,svg,webp',
+        'image'             => 'required|image|mimes:png,jpg,jpeg,svg,webp',
     ]);
     $name_filed = [
         'name'     => "required|string",
@@ -2539,18 +2541,15 @@ public function blogItemStore(Request $request){
         'tags'     => "required|array",
     ];
 
-
     if($validator->fails()) {
         return back()->withErrors($validator)->withInput()->with('modal','blog-add');
     }
     $validated = $validator->validate();
 
     // Multiple language data set
-
     $language_wise_name = $this->contentValidate($request,$name_filed);
     $language_wise_details = $this->contentValidate($request,$details_filed);
     $language_wise_tags = $this->contentValidate($request,$tags_filed);
-
 
     $name_data['language'] = $language_wise_name;
     $details_data['language'] = $language_wise_details;
@@ -2559,28 +2558,35 @@ public function blogItemStore(Request $request){
     $validated['category_id']       = $request->category_id;
     $validated['admin_id']          = Auth::user()->id;
     $validated['name']              = $name_data;
-    $validated['details']           = $details_data;
-    $validated['slug']              = Str::slug($name_data['language']['en']['name']);
-    $validated['lan_tags']          = $tags_data;
-    $validated['created_at']        = now();
+    $validated['details']            = $details_data;
+    $validated['slug']               = Str::slug($name_data['language']['en']['name']);
+    $validated['lan_tags']           = $tags_data;
+    $validated['created_at']         = now();
 
+    $stagedImagePaths = [];
 
-    // Check Image File is Available or not
-    if($request->hasFile('image')) {
-        $image = get_files_from_fileholder($request,'image');
-        $upload = upload_files_from_path_dynamic($image,'blog');
+    try {
+        $stagedImagePaths = get_files_from_fileholder($request, 'image');
+        $upload = upload_files_from_path_dynamic($stagedImagePaths, 'blog', null, false);
         $validated['image'] = $upload;
-    }
-    try{
-        Blog::create($validated);
-    }catch(Exception $e) {
 
-        return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        // Keep the new image and staged source until Blog::create succeeds.
+        $this->blogMediaReplacement->stage(get_files_path('blog'), $upload);
+
+        Blog::create($validated);
+    } catch (\Throwable $exception) {
+        $this->blogMediaReplacement->rollback();
+
+        return back()->with(['error' => [__("Something went wrong! Please try again.")]]); 
     }
+
+    // The record now references the new image; only now clear Fileholder staging.
+    $this->blogMediaReplacement->commit();
+    $this->cleanupBlogFileholderAssets($stagedImagePaths);
 
     return back()->with(['success' => [__("Blog item added successfully!")]]);
-
 }
+
 public function blogEdit($id)
     {
         $page_title = __("Blog Edit");
@@ -2596,12 +2602,10 @@ public function blogEdit($id)
         ));
     }
 public function blogItemUpdate(Request $request) {
-
-
     $validator = Validator::make($request->all(),[
         'category_id'      => 'required|integer',
-        'image'         => 'nullable|image|mimes:png,jpg,jpeg,svg,webp',
-        'target'        => 'required|integer',
+        'image'             => 'nullable|image|mimes:png,jpg,jpeg,svg,webp',
+        'target'            => 'required|integer',
     ]);
 
     $name_filed = [
@@ -2625,32 +2629,69 @@ public function blogItemUpdate(Request $request) {
     $language_wise_details = $this->contentValidate($request,$details_filed);
     $language_wise_tags = $this->contentValidate($request,$tags_filed);
 
-
     $name_data['language'] = $language_wise_name;
     $details_data['language'] = $language_wise_details;
     $tags_data['language'] = $language_wise_tags;
 
     $validated['category_id']        = $request->category_id;
-    $validated['admin_id']        = Auth::user()->id;
-    $validated['name']            = $name_data;
-    $validated['details']           = $details_data;
-    $validated['slug']            = Str::slug($name_data['language']['en']['name']);
-    $validated['lan_tags']          = $tags_data;
-    $validated['created_at']      = now();
+    $validated['admin_id']            = Auth::user()->id;
+    $validated['name']                = $name_data;
+    $validated['details']             = $details_data;
+    $validated['slug']                = Str::slug($name_data['language']['en']['name']);
+    $validated['lan_tags']            = $tags_data;
+    $validated['created_at']          = now();
 
-       // Check Image File is Available or not
-       if($request->hasFile('image')) {
-            $image = get_files_from_fileholder($request,'image');
-            $upload = upload_files_from_path_dynamic($image,'blog',$blog->image);
+    $stagedImagePaths = [];
+
+    try {
+        if ($request->hasFile('image')) {
+            $stagedImagePaths = get_files_from_fileholder($request, 'image');
+            $upload = upload_files_from_path_dynamic($stagedImagePaths, 'blog', null, false);
             $validated['image'] = $upload;
+
+            // Keep the previous image until Blog::update succeeds.
+            $this->blogMediaReplacement->stage(
+                get_files_path('blog'),
+                $upload,
+                $blog->image
+            );
         }
-    try{
-        $blog->update($validated);
-    }catch(Exception $e) {
+
+        if (!$blog->update($validated)) {
+            throw new \RuntimeException('Blog update did not persist.');
+        }
+    } catch (\Throwable $exception) {
+        $this->blogMediaReplacement->rollback();
+
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
+    // The updated record now references the new image; delete the previous image afterwards.
+    $this->blogMediaReplacement->commit();
+    $this->cleanupBlogFileholderAssets($stagedImagePaths);
+
     return back()->with(['success' => [__("Blog item updated successfully!")]]);
+}
+
+private function cleanupBlogFileholderAssets(array $stagedImagePaths): void
+{
+    if ($stagedImagePaths === []) {
+        return;
+    }
+
+    try {
+        if (!delete_files_from_fileholder($stagedImagePaths)) {
+            \\Illuminate\\Support\\Facades\\Log::warning(
+                'Unable to remove staged Fileholder assets after a successful blog media write.',
+                ['files' => $stagedImagePaths]
+            );
+        }
+    } catch (\Throwable $exception) {
+        \\Illuminate\\Support\\Facades\\Log::warning(
+            'Unable to remove staged Fileholder assets after a successful blog media write.',
+            ['exception' => $exception::class]
+        );
+    }
 }
 
 public function blogItemDelete(Request $request) {
