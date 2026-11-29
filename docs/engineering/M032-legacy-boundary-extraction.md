@@ -138,6 +138,22 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 ### M032-D — Media and content persistence
 
+**D1 — Localized field-mapping extraction implemented on this branch:**
+
+- Extracted the deterministic locale-to-field mapping and required/nullable rule construction into `App\\Support\\LocalizedContentMapper`.
+- The mapper receives the request data, language collection, current locale and section field rules; it returns the same two data structures consumed by the existing controller flow.
+- `SetupSectionsController::contentValidate()` remains the compatibility boundary: it still loads languages, resolves the default locale, invokes Laravel validation, and preserves the existing modal failure redirect (errors, old input and modal session value).
+- Existing call sites and the optional modal argument are unchanged. This is a narrow extraction of mapping logic, not a redesign of validation semantics.
+- Added unit coverage for default/non-default locales, underscore-containing field names, ignored fields/languages, empty matches and the legacy `str_replace("required", "nullable", ...)` behavior.
+
+**D1 verification status:** Source structure and test expectations have been inspected. PHPUnit has not been executed because the GitHub Actions runner allocation problem remains unresolved (issue #42); do not treat the added tests as passing.
+
+**Media lifecycle remains in the controller for now:**
+
+- `imageValidate()` is used at 20 call sites and couples image rules to fileholder lookup, upload and replacement.
+- Before extracting it, characterize the implementations of `get_files_from_fileholder()` and `upload_files_from_path_dynamic()`, including storage paths, old-file cleanup, return values and failure behavior.
+- Do not mix file deletion, upload and database persistence into one untested service move.
+
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
 - Extract repeated localized content persistence after its update semantics are characterized.
 - Keep file cleanup and database persistence failure behavior explicit.
