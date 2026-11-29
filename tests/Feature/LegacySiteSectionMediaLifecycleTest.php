@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Services\LegacyMedia\PendingSiteSectionMediaReplacements;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
@@ -20,6 +21,67 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         Storage::fake('m032-media');
         Config::set('filesystems.default', 'm032-media');
         $this->withoutMiddleware();
+    }
+
+    public function test_site_section_replacement_keeps_the_old_file_until_commit(): void
+    {
+        Storage::put('frontend/images/site-section/new.webp', 'new image');
+        Storage::put('frontend/images/site-section/old.webp', 'old image');
+
+        $replacements = app(PendingSiteSectionMediaReplacements::class);
+        $replacements->stage(
+            'frontend/images/site-section',
+            'new.webp',
+            'old.webp'
+        );
+
+        Storage::assertExists('frontend/images/site-section/new.webp');
+        Storage::assertExists('frontend/images/site-section/old.webp');
+
+        $this->assertTrue($replacements->commit());
+
+        Storage::assertExists('frontend/images/site-section/new.webp');
+        Storage::assertMissing('frontend/images/site-section/old.webp');
+    }
+
+    public function test_site_section_rollback_removes_new_file_and_preserves_old_file(): void
+    {
+        Storage::put('frontend/images/site-section/new.webp', 'new image');
+        Storage::put('frontend/images/site-section/old.webp', 'old image');
+
+        $replacements = app(PendingSiteSectionMediaReplacements::class);
+        $replacements->stage(
+            'frontend/images/site-section',
+            'new.webp',
+            'old.webp'
+        );
+
+        $this->assertTrue($replacements->rollback());
+
+        Storage::assertMissing('frontend/images/site-section/new.webp');
+        Storage::assertExists('frontend/images/site-section/old.webp');
+    }
+
+    public function test_site_section_replacement_supports_multiple_new_and_old_assets(): void
+    {
+        Storage::put('frontend/images/site-section/new-one.webp', 'new one');
+        Storage::put('frontend/images/site-section/new-two.webp', 'new two');
+        Storage::put('frontend/images/site-section/old-one.webp', 'old one');
+        Storage::put('frontend/images/site-section/old-two.webp', 'old two');
+
+        $replacements = app(PendingSiteSectionMediaReplacements::class);
+        $replacements->stage(
+            'frontend/images/site-section',
+            ['new-one.webp', 'new-two.webp'],
+            ['old-one.webp', 'old-two.webp']
+        );
+
+        $this->assertTrue($replacements->commit());
+
+        Storage::assertExists('frontend/images/site-section/new-one.webp');
+        Storage::assertExists('frontend/images/site-section/new-two.webp');
+        Storage::assertMissing('frontend/images/site-section/old-one.webp');
+        Storage::assertMissing('frontend/images/site-section/old-two.webp');
     }
 
     public function test_fileholder_upload_stores_a_file_under_the_expected_staging_path(): void
