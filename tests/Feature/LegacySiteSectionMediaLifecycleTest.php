@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Services\LegacyMedia\PendingSiteSectionMediaReplacements;
+use App\Services\LegacyMedia\PendingBlogMediaReplacement;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
@@ -391,6 +392,67 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         $this->assertSame('previous old asset two', Storage::get('frontend/images/site-section/old-two.txt'));
 
         $this->assertSame([], Storage::disk('local')->allFiles('temp'));
+    }
+
+
+    public function test_blog_image_upload_can_roll_back_without_consuming_staged_or_previous_media(): void
+    {
+        $stagedPath = 'fileholder/img/new-blog-image.txt';
+        $destination = get_files_path('blog');
+        $oldPath = $destination.'/old-blog-image.txt';
+
+        Storage::put($stagedPath, 'new blog image bytes');
+        Storage::put($oldPath, 'previous blog image bytes');
+
+        $newFile = upload_files_from_path_dynamic(
+            [$stagedPath],
+            'blog',
+            null,
+            false
+        );
+
+        Storage::assertExists($stagedPath);
+        Storage::assertExists($oldPath);
+        Storage::assertExists($destination.'/'.$newFile);
+
+        $replacement = app(PendingBlogMediaReplacement::class);
+        $replacement->stage($destination, $newFile, 'old-blog-image.txt');
+
+        $this->assertTrue($replacement->rollback());
+
+        Storage::assertExists($stagedPath);
+        Storage::assertExists($oldPath);
+        Storage::assertMissing($destination.'/'.$newFile);
+    }
+
+    public function test_blog_image_upload_deletes_previous_media_only_after_commit_and_then_cleans_staging(): void
+    {
+        $stagedPath = 'fileholder/img/new-blog-image.txt';
+        $destination = get_files_path('blog');
+        $oldPath = $destination.'/old-blog-image.txt';
+
+        Storage::put($stagedPath, 'new blog image bytes');
+        Storage::put($oldPath, 'previous blog image bytes');
+
+        $newFile = upload_files_from_path_dynamic(
+            [$stagedPath],
+            'blog',
+            null,
+            false
+        );
+
+        Storage::assertExists($stagedPath);
+        Storage::assertExists($oldPath);
+
+        $replacement = app(PendingBlogMediaReplacement::class);
+        $replacement->stage($destination, $newFile, 'old-blog-image.txt');
+
+        $this->assertTrue($replacement->commit());
+
+        Storage::assertExists($destination.'/'.$newFile);
+        Storage::assertMissing($oldPath);
+        $this->assertTrue(delete_files_from_fileholder([$stagedPath]));
+        Storage::assertMissing($stagedPath);
     }
 
 }
