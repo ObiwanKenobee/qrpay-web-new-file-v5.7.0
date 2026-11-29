@@ -1971,9 +1971,13 @@ public function brandItemUpdate(Request $request,$slug) {
     }
 
     try{
-        $section->update([
+        if (!$section->update([
             'value' => $section_values,
-        ]);
+        ])) {
+            $this->mediaReplacements->rollback();
+
+            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        }
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
             $this->mediaReplacements->rollback();
@@ -2129,9 +2133,13 @@ public function testimonialItemUpdate(Request $request,$slug) {
     }
 
     try{
-        $section->update([
+        if (!$section->update([
             'value' => $section_values,
-        ]);
+        ])) {
+            $this->mediaReplacements->rollback();
+
+            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        }
         $this->mediaReplacements->commit();
     }catch(Exception $e) {
             $this->mediaReplacements->rollback();
