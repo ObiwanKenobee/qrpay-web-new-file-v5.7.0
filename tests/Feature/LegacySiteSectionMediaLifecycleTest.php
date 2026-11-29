@@ -22,6 +22,36 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         $this->withoutMiddleware();
     }
 
+    public function test_fileholder_upload_stores_a_file_under_the_expected_staging_path(): void
+    {
+        $response = $this->postJson('/fileholder-upload', [
+            'fileholder_files' => UploadedFile::fake()->create('draft.txt', 1, 'text/plain'),
+            'mimes' => 'txt',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('path', 'fileholder/img')
+            ->assertJsonPath('file_old_name', 'draft.txt');
+
+        $fileName = $response->json('file_name');
+
+        $this->assertIsString($fileName);
+        $this->assertNotSame('', $fileName);
+        Storage::assertExists('fileholder/img/'.$fileName);
+    }
+
+    public function test_fileholder_upload_rejects_an_extension_outside_the_server_allowlist(): void
+    {
+        $response = $this->postJson('/fileholder-upload', [
+            'fileholder_files' => UploadedFile::fake()->create('payload.php', 1, 'application/x-php'),
+            'mimes' => 'php',
+        ]);
+
+        $response->assertStatus(400)
+            ->assertJsonPath('status', false);
+    }
+
     public function test_fileholder_resolves_uploaded_names_to_existing_staging_paths(): void
     {
         Storage::put('fileholder/img/banner.txt', 'banner asset');
@@ -36,6 +66,28 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
 
         $this->assertSame(
             ['fileholder/img/banner.txt'],
+            get_files_from_fileholder($request, 'banner_image')
+        );
+    }
+
+    public function test_fileholder_resolves_multiple_comma_separated_names(): void
+    {
+        Storage::put('fileholder/img/first.txt', 'first asset');
+        Storage::put('fileholder/img/second.txt', 'second asset');
+
+        $request = Request::create(
+            '/media-test',
+            'POST',
+            ['fileholder-banner_image' => 'first.txt,second.txt'],
+            [],
+            ['banner_image' => UploadedFile::fake()->create('trigger.txt', 1, 'text/plain')]
+        );
+
+        $this->assertSame(
+            [
+                'fileholder/img/first.txt',
+                'fileholder/img/second.txt',
+            ],
             get_files_from_fileholder($request, 'banner_image')
         );
     }
