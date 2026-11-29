@@ -84,14 +84,37 @@ class FileController extends Controller
         $validated = $validator->safe()->all();
 
         $file_info = json_decode($validated['file_info']);
+
+        if (
+            !is_object($file_info)
+            || !isset($file_info->path, $file_info->file_name)
+            || $file_info->path !== 'fileholder/img'
+            || !is_string($file_info->file_name)
+            || $file_info->file_name === ''
+            || basename($file_info->file_name) !== $file_info->file_name
+            || str_contains($file_info->file_name, '\\')
+        ) {
+            return response()->json([
+                'status' => false,
+                'error' => 'Invalid file information.',
+            ], 400);
+        }
+
         $data['status'] = true;
         try {
-            Storage::disk(Storage::getDefaultDriver())->delete(rtrim($file_info->path, "/") . "/" . $file_info->file_name);
+            $deleted = Storage::disk(Storage::getDefaultDriver())->delete(
+                $file_info->path.'/'.$file_info->file_name
+            );
 
-            $data['message'] = 'File Deleted Successfully!';
+            if (!$deleted) {
+                $data['status'] = false;
+                $data['message'] = 'Something Went wrong! Please try again.';
+            } else {
+                $data['message'] = 'File Deleted Successfully!';
+            }
         } catch (Exception $e) {
             $data['status'] = false;
-            $data['error'] = $e;
+            $data['error'] = 'Unable to delete uploaded file.';
             $data['message'] = 'Something Went wrong! Please try again.';
         }
 
