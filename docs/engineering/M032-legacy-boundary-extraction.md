@@ -182,19 +182,33 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **D4 verification:** The helper and two new feature cases have been reviewed in the PR diff. PHPUnit has not executed; the latest workflow attempt still fails before runner/job steps are allocated. The test cases therefore remain authored, not passing.
 
+**D5 — Rollback-safe multi-file upload batches implemented:**
+
+- Added `App\\Services\\LegacyMedia\\LegacyMediaUploadBatch` to track destination paths written during one legacy helper call.
+- Before overwriting an existing destination, the batch service streams a rollback copy to the local disk. New destination paths are tracked separately.
+- Non-image uploads now copy from Fileholder staging instead of moving the source. Image transforms are applied in memory instead of rewriting the staged source.
+- If any later upload fails, the helper removes destinations created by the batch and restores overwritten destination files from their rollback copies. Staged inputs and old destination files remain in place.
+- Old-file deletion is deferred until every new destination write succeeds. Old files are backed up before deletion, allowing restoration if a later deletion fails. A destination also written by the current batch is not removed as an old file.
+- Fileholder staging cleanup runs only after the destination batch commits. A false or exceptional cleanup result is now logged rather than silently ignored; the successful destination remains available and staged files can be reconciled.
+- Added an integration-level failure case: two non-image writes occur before a forced WebP conversion error. The case asserts restoration of a prior destination, removal of a newly created destination, retention of all staged inputs and old assets, and cleanup of rollback/temp files.
+- Existing public helper parameters, output names and string-versus-array return behavior are retained.
+
+**D5 verification:** The service/helper/test changes have been inspected in the branch diff. PHPUnit remains unexecuted because GitHub Actions still fails before runner steps are allocated. The 17 media feature cases are authored, not passing.
+
 **Remaining media risks and limits:**
 
-- The upload helper still ignores the boolean return from `delete_files_from_fileholder()`; a staging cleanup failure may remain silent.
+- A staging cleanup failure is logged after a successful destination commit; remaining staged assets are not automatically reconciled.
 - The real WebP codec integration and storage-driver failure injection remain unverified. The new tests mock WebP conversion to isolate temporary-file lifecycle.
 - `imageValidate()` still owns request validation, staging lookup and upload orchestration. The persistence-ordering responsibility has been separated, but image transformation itself is not yet extracted.
-- A failure after one item has already been written during a multi-file helper call can still leave that earlier destination asset orphaned because the helper does not return its partial output list. Partial-batch destination rollback remains a separate follow-up.
-- A process interruption after upload but before database persistence can leave a new orphaned asset; a reconciliation mechanism is not included in this slice.
+- Rollback and restoration are best-effort if the storage driver itself fails during compensation; failed restores are logged and their local rollback copies are retained where possible.
+- The upload batch is an I/O-level compensation boundary, not a durable transaction. Process interruption can leave rollback copies or partially written destinations for later reconciliation.
+- The batch commits before its caller persists the related database record. Site-section handlers have the separate D3 replacement coordinator, but the legacy blog update flow still needs a DB-aware deferred media commit so a database failure cannot leave it referencing a removed old image.
 - These changes improve replacement safety but do not yet constitute a complete media-service extraction.
 
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
 - Extract repeated localized content persistence after its update semantics are characterized.
 - Keep file cleanup and database persistence failure behavior explicit.
-- Add tests for missing files, invalid uploads, replacement cleanup and partial failures.
+- Add tests for storage-driver failure during backup/restore, WebP codec integration and database persistence failure in legacy blog media replacement.
 
 **Exit:** Media and persistence boundaries are independently testable and no stale file or orphaned record behavior is introduced.
 
