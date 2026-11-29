@@ -110,6 +110,17 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 ### M032-C — Section dispatch and validation boundary
 
+**Initial implementation included on this branch:**
+
+- Extracted the dispatch allowlist into `App\\Support\\SiteSectionRegistry`.
+- Moved all 24 section slugs and 86 action-to-method mappings without changing their keys or target method names.
+- Kept `SetupSectionsController::section()` as the HTTP-facing compatibility method. It now delegates to the registry and still returns HTTP 404 when a slug/action pair is not registered.
+- Left all route definitions and downstream controller handlers unchanged.
+- Added a unit test that asserts the complete expected mapping and confirms every target method exists.
+- Added feature tests for valid dispatch, an unknown slug and an unsupported action.
+
+**Verification status:** A structural comparison against the original `main` mapping confirmed all 24 slugs and 86 actions match exactly. The PHP source and test files have been inspected; PHPUnit and full Laravel feature execution remain unverified because the CI runner allocation issue is unresolved (issue #42).
+
 - Extract the section slug/action allowlist into a dedicated registry.
 - Preserve the existing HTTP routes and response behavior.
 - Replace implicit/unbounded dispatch with an explicit, tested mapping.
