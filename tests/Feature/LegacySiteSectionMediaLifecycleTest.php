@@ -19,6 +19,7 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         parent::setUp();
 
         Storage::fake('m032-media');
+        Storage::fake('local');
         Config::set('filesystems.default', 'm032-media');
         $this->withoutMiddleware();
     }
@@ -278,4 +279,65 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
 
         Storage::assertMissing('fileholder/img/upload.txt');
     }
+
+    public function test_image_upload_uses_unique_temporary_files_and_cleans_them_after_success(): void
+    {
+        $image = UploadedFile::fake()->image('same-name.png', 48, 32);
+        $contents = file_get_contents($image->getRealPath());
+        $temporaryPaths = [];
+
+        \Buglinjo\LaravelWebp\Facades\Webp::shouldReceive('make')
+            ->twice()
+            ->andReturnUsing(function ($file) use (&$temporaryPaths) {
+                $temporaryPaths[] = $file->getPathname();
+
+                return new class {
+                    public function save(string $path): bool
+                    {
+                        return file_put_contents($path, 'webp-content') !== false;
+                    }
+                };
+            });
+
+        foreach ([1, 2] as $iteration) {
+            Storage::put('fileholder/img/same-name.png', $contents);
+
+            $result = upload_files_from_path_dynamic(
+                ['fileholder/img/same-name.png'],
+                'site-section'
+            );
+
+            $this->assertSame('same-name.webp', $result);
+            Storage::assertExists('frontend/images/site-section/same-name.webp');
+        }
+
+        $this->assertCount(2, $temporaryPaths);
+        $this->assertNotSame($temporaryPaths[0], $temporaryPaths[1]);
+        $this->assertSame([], Storage::disk('local')->allFiles('temp'));
+    }
+
+    public function test_image_upload_cleans_temporary_files_when_webp_conversion_fails(): void
+    {
+        $image = UploadedFile::fake()->image('failed-upload.png', 48, 32);
+        Storage::put('fileholder/img/failed-upload.png', file_get_contents($image->getRealPath()));
+
+        \Buglinjo\LaravelWebp\Facades\Webp::shouldReceive('make')
+            ->once()
+            ->andThrow(new \RuntimeException('conversion failed'));
+
+        try {
+            upload_files_from_path_dynamic(
+                ['fileholder/img/failed-upload.png'],
+                'site-section'
+            );
+
+            $this->fail('The failed conversion should be reported.');
+        } catch (\Exception $exception) {
+            $this->assertSame('An error occurred. Failed to upload file.', $exception->getMessage());
+        }
+
+        $this->assertSame([], Storage::disk('local')->allFiles('temp'));
+        Storage::assertExists('fileholder/img/failed-upload.png');
+    }
+
 }
