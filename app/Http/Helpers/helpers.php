@@ -298,35 +298,36 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
             }
 
             $get_ultimate_file = Storage::disk(Storage::getDefaultDriver())->get($path);
-            $instance_temp_path = 'temp/temp_'.$file_base_name;
-            Storage::disk('local')->put($instance_temp_path, $get_ultimate_file, [
-                'visibility' => 'public',
-            ]);
+            $localDisk = Storage::disk('local');
+            $temporaryFileId = (string) Str::uuid();
+            $instance_temp_path = 'temp/'.$temporaryFileId.'_'.$file_base_name;
+            $webp_temp_path = null;
 
-            $instance_temp_full_path = storage_path().'/app/'.$instance_temp_path;
-            $file_instance = new UploadedFile(
-                $instance_temp_full_path,
-                $file_base_name,
-                $file_mime_type,
-                $file_size,
-            );
-
-            $store_file_name = $file_name.'.webp';
             try {
-                if ($file_extension != 'webp') {
-                    // Create a temporary local path for WebP
-                    $temp_path = storage_path('app/temp_'.$store_file_name);
+                if (!$localDisk->put($instance_temp_path, $get_ultimate_file)) {
+                    throw new Exception('Unable to create a temporary image file.');
+                }
 
-                    // Convert to WebP and save locally
+                $instance_temp_full_path = $localDisk->path($instance_temp_path);
+                $file_instance = new UploadedFile(
+                    $instance_temp_full_path,
+                    $file_base_name,
+                    $file_mime_type,
+                    $file_size,
+                );
+
+                $store_file_name = $file_name.'.webp';
+                if ($file_extension != 'webp') {
+                    // Keep conversion files isolated across simultaneous uploads.
+                    $webp_temp_path = 'temp/'.$temporaryFileId.'_'.$store_file_name;
+                    $temp_path = $localDisk->path($webp_temp_path);
+
+                    // Convert to WebP and save locally.
                     $webp = Webp::make($file_instance)->save($temp_path);
 
-                    // Upload to S3
-                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, new \Illuminate\Http\File($temp_path), $store_file_name, [
+                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, new IlluminateHttpFile($temp_path), $store_file_name, [
                         'visibility' => 'public',
                     ]);
-
-                    // Delete local temp file
-                    File::delete($temp_path);
 
                     array_push($output_files_name, $store_file_name);
                 } else {
@@ -337,13 +338,21 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
                 }
             } catch (Exception $e) {
                 throw new Exception('An error occurred. Failed to upload file.');
-            }
+            } finally {
+                // Cleanup runs for successful uploads and all exceptional exits.
+                foreach ([$instance_temp_path, $webp_temp_path] as $temporaryPath) {
+                    if ($temporaryPath === null) {
+                        continue;
+                    }
 
-            try {
-                // delete instance temp file
-                File::delete($instance_temp_full_path);
-            } catch (Exception $e) {
-                //
+                    try {
+                        if ($localDisk->exists($temporaryPath)) {
+                            $localDisk->delete($temporaryPath);
+                        }
+                    } catch (\Throwable $cleanupException) {
+                        // Temporary-file cleanup must not mask the upload result.
+                    }
+                }
             }
 
         } else { // IF Other Files
