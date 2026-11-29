@@ -1,6 +1,6 @@
 # M032 — Legacy Boundary Extraction Plan
 
-**Status:** Proposed engineering plan; no runtime implementation authorized by this document.  
+**Status:** Proposed overall plan; first compatibility-preserving text-helper extraction implemented on this branch for review.  
 **Date:** 2026-11-29  
 **Base:** `main` at `681bbecac03eb6b5ad06f4abb5ec10e0bce1aeb8`  
 **Scope:** Reduce coupling and change risk in the legacy Laravel helper and admin content-management surfaces without changing Sanctum Scan economic invariants.
@@ -89,6 +89,16 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 **Exit:** Each first-slice function/workflow has tests describing current behavior and a caller inventory.
 
 ### M032-B — First low-risk helper extraction
+
+**Initial implementation included on this branch:**
+
+- Extracted `remove_spaces`, `textLength` and `getFirstChar` behavior into `App\\Support\\LegacyTextFormatter`.
+- Retained the original global function names, arguments and defaults as thin compatibility adapters in `app/Http/Helpers/helpers.php`.
+- Added `tests/Unit/LegacyTextFormatterTest.php` for the service behavior and wrapper compatibility.
+- Preserved existing semantics intentionally: only ASCII spaces are removed; `textLength` delegates to Laravel `Str::limit`; `getFirstChar` keeps the legacy byte-oriented first-character behavior.
+- No caller migration, route change, persistence change, dependency change or Sanctum Scan economic behavior change is included.
+
+**Verification status:** The source and test files were inspected after commit. PHPUnit and CI execution remain unverified because GitHub-hosted runner allocation is blocked (issue #42). Do not treat static inspection as a passing test result.
 
 - Select one deterministic group with no provider calls, writes, session mutation or authorization side effects.
 - Introduce a namespaced class with explicit dependencies and typed internal methods.
