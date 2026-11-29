@@ -208,7 +208,7 @@ function delete_files_from_fileholder(array $files_link)
         ->delete($files_link);
 }
 
-function upload_files_from_path_dynamic($files_path, $destination_path, $old_files = null)
+function upload_files_from_path_dynamic($files_path, $destination_path, $old_files = null, $delete_staged_files = true)
 {
     $output_files_name = [];
     $save_path = get_files_path($destination_path);
@@ -398,18 +398,20 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
         throw $exception;
     }
 
-    // A failed staging cleanup should be observable but must not undo a
-    // destination batch that has already committed successfully.
-    try {
-        if (!delete_files_from_fileholder($files_path)) {
-            \Illuminate\Support\Facades\Log::warning('Unable to remove one or more staged Fileholder assets after a successful upload batch.', [
-                'files' => $files_path,
+    // Callers that persist a related database record may defer staging cleanup
+    // until that write succeeds. Existing callers retain immediate cleanup.
+    if ($delete_staged_files) {
+        try {
+            if (!delete_files_from_fileholder($files_path)) {
+                \Illuminate\Support\Facades\Log::warning('Unable to remove one or more staged Fileholder assets after a successful upload batch.', [
+                    'files' => $files_path,
+                ]);
+            }
+        } catch (Throwable $cleanupException) {
+            \Illuminate\Support\Facades\Log::warning('Unable to remove staged Fileholder assets after a successful upload batch.', [
+                'exception' => $cleanupException::class,
             ]);
         }
-    } catch (Throwable $cleanupException) {
-        \Illuminate\Support\Facades\Log::warning('Unable to remove staged Fileholder assets after a successful upload batch.', [
-            'exception' => $cleanupException::class,
-        ]);
     }
 
     if (count($output_files_name) == 1) {
