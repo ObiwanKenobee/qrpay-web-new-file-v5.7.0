@@ -2763,7 +2763,7 @@ public function blogStatusUpdate(Request $request) {
      * @param object $request
      * @param string $input_name
      * @param string $old_image
-     * @return boolean|string $upload
+     * @return bool|string|array $upload
      */
     public function imageValidate($request,$input_name,$old_image) {
         if($request->hasFile($input_name)) {
