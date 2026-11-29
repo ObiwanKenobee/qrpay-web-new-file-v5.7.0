@@ -85,6 +85,10 @@ final class LegacyMediaUploadBatch
      */
     public function commit(): bool
     {
+        if ($this->backups === []) {
+            return true;
+        }
+
         $localDisk = $this->filesystems->disk('local');
         $success = true;
 
@@ -117,7 +121,6 @@ final class LegacyMediaUploadBatch
     public function rollback(): bool
     {
         $disk = $this->filesystems->disk();
-        $localDisk = $this->filesystems->disk('local');
         $success = true;
 
         foreach (array_reverse(array_keys($this->createdPaths)) as $destinationPath) {
@@ -141,6 +144,7 @@ final class LegacyMediaUploadBatch
             $backupStream = null;
 
             try {
+                $localDisk = $this->filesystems->disk('local');
                 $backupStream = $localDisk->readStream($backupPath);
                 if (!is_resource($backupStream)) {
                     throw new RuntimeException('Unable to read a legacy media rollback copy.');
