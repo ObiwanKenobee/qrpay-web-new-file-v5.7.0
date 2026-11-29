@@ -193,7 +193,7 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 - Added an integration-level failure case: two non-image writes occur before a forced WebP conversion error. The case asserts restoration of a prior destination, removal of a newly created destination, retention of all staged inputs and old assets, and cleanup of rollback/temp files.
 - Existing public helper parameters, output names and string-versus-array return behavior are retained.
 
-**D5 verification:** The service/helper/test changes have been inspected in the branch diff. PHPUnit remains unexecuted because GitHub Actions still fails before runner steps are allocated. The 17 media feature cases are authored, not passing.
+**D5 verification:** PHP 8.4.24 syntax checks passed for the new batch service, the upload-helper function body and the added failure-injection test method. An isolated PHP smoke test passed for destination restoration, removal of newly created files and rollback-copy cleanup. These checks do not replace the Laravel/PHPUnit run. GitHub Actions still fails before runner steps are allocated; the 17 media feature cases are authored, not passing.
 
 **Remaining media risks and limits:**
 
@@ -210,7 +210,7 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 - Keep file cleanup and database persistence failure behavior explicit.
 - Add tests for storage-driver failure during backup/restore, WebP codec integration and database persistence failure in legacy blog media replacement.
 
-**Exit:** Media and persistence boundaries are independently testable and no stale file or orphaned record behavior is introduced.
+**Exit:** Media batch writes have explicit commit/rollback behavior and regression cases. Full verification and the remaining integration limits above are still outstanding.
 
 ### M032-E — Split editorial and catalogue workflows
 
