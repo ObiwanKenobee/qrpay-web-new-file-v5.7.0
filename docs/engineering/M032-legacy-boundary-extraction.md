@@ -140,30 +140,32 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **D1 — Localized field-mapping extraction implemented on this branch:**
 
-- Extracted the deterministic locale-to-field mapping and required/nullable rule construction into `App\\Support\\LocalizedContentMapper`.
-- The mapper receives the request data, language collection, current locale and section field rules; it returns the same two data structures consumed by the existing controller flow.
+- Extracted deterministic locale-to-field mapping and required/nullable rule construction into `App\\Support\\LocalizedContentMapper`.
+- The mapper receives request data, the configured language collection, current locale and section field rules; it returns the same two data structures consumed by the existing controller flow.
 - `SetupSectionsController::contentValidate()` remains the compatibility boundary: it still loads languages, resolves the default locale, invokes Laravel validation, and preserves the existing modal failure redirect (errors, old input and modal session value).
-- Existing call sites and the optional modal argument are unchanged. This is a narrow extraction of mapping logic, not a redesign of validation semantics.
+- Existing call sites and the optional modal argument are unchanged. This is a narrow mapping extraction, not a redesign of validation semantics.
 - Added unit coverage for default/non-default locales, underscore-containing field names, ignored fields/languages, empty matches and the legacy `str_replace("required", "nullable", ...)` behavior.
 
-**D1 verification status:** Source structure and test expectations have been inspected. PHPUnit has not been executed because the GitHub Actions runner allocation problem remains unresolved (issue #42); do not treat the added tests as passing.
+**D1 verification:** The source and test structure were inspected, but PHPUnit has not run because GitHub Actions cannot allocate a runner (issue #42). Do not treat the tests as passing.
 
-**Media lifecycle remains in the controller for now:**
+**D2 — Fileholder/media lifecycle characterization and bounded fixes implemented:**
 
-- `imageValidate()` is used at 20 call sites and couples image rules to fileholder lookup, upload and replacement.
-- Before extracting it, characterize the implementations of `get_files_from_fileholder()` and `upload_files_from_path_dynamic()`, including storage paths, old-file cleanup, return values and failure behavior.
-- Initial source inspection found that `upload_files_from_path_dynamic()` returns a string for one uploaded file and an array for multiple files; it transcodes/resizes images, uses local temporary files, moves non-image files, and removes fileholder sources after processing.
-- The old-file array branch builds a destination-prefixed `$file_link` but calls `delete_file($item)`; `delete_file()` checks the supplied path directly on the default storage disk. If array members are bare filenames (as opposed to full storage paths), old-file cleanup may fail. The actual stored value shape must be confirmed with fixtures before correcting this.
-- The return value of `delete_files_from_fileholder()` is ignored by the upload helper, so cleanup failure is currently not surfaced to its caller. Characterize this behavior before changing failure semantics.
-- The site-section form component passes the old filename in `data-preview-name` and its destination URL in `data-preview-path`; the shared admin layout configures the Fileholder client to call the `fileholder.upload` and `fileholder.remove` routes.
-- The upload and remove routes are protected by the existing `auth:admin,web,agent,merchant` middleware group. The upload endpoint returns `path=fileholder/img` and a generated filename; section submission also includes a hidden `fileholder-{input-name}` filename list.
-- `get_files_from_fileholder()` resolves that comma-separated list into `fileholder/img/{filename}` keys and checks each key exists on the default disk.
-- `upload_files_from_path_dynamic()` returns a filename string for one uploaded file and an array for multiple files. It resizes/transcodes raster images, uses local temporary files for conversion, moves non-image files, and then removes staging assets.
-- **Confirmed bug and correction:** stored section values are basenames, but the array replacement branch called `delete_file($item)` instead of deleting `$save_path.'/'.$item`. The branch now passes the destination-relative key, matching the existing single-file path. Regression coverage exercises one and multiple replacements using text files, which intentionally test the storage move/delete path without invoking image conversion.
-- **Fileholder deletion hardening:** `FileController::removeFile()` previously trusted the client-supplied path in a JSON object. It now accepts only `fileholder/img`, requires a plain filename (rejects dot segments, separators and control characters), returns HTTP 400 for invalid metadata, and no longer serializes raw exception objects in error responses. Legitimate uploads still use the path returned by `storeFile()`.
-- The upload helper still ignores the boolean return from `delete_files_from_fileholder()`; storage cleanup failure may therefore remain silent. Image conversion, local temporary-file cleanup, and storage-driver failure injection are not covered by the current regression tests and remain follow-up work.
-- These are characterization findings and narrowly scoped fixes, not a complete media-service extraction.
-- Do not mix file deletion, upload and database persistence into one untested service move.
+- The site-section form component submits a named file input and carries the existing filename in `data-preview-name` plus the destination URL in `data-preview-path`. The shared admin layout configures the Fileholder client to call `fileholder.upload` and `fileholder.remove`.
+- The upload/remove routes retain the existing `auth:admin,web,agent,merchant` middleware group. The upload endpoint returns `path=fileholder/img` and a generated filename; section forms also submit a hidden `fileholder-{input-name}` filename list.
+- `get_files_from_fileholder()` resolves that comma-separated list into `fileholder/img/{filename}` storage keys and verifies that each staged asset exists on the default disk.
+- `upload_files_from_path_dynamic()` returns a filename string for one asset and an array for multiple assets. It resizes/transcodes raster images, uses local temporary files for conversion, moves non-image files, and removes fileholder staging assets. Stored section values are basenames, not full storage paths.
+- **Confirmed replacement bug fixed:** the old-file array branch previously called `delete_file($item)` even though `delete_file()` checks the supplied path verbatim on the default disk. It now passes `$save_path.'/'.$item`, matching the existing single-file replacement branch.
+- **Fileholder deletion hardened:** `FileController::removeFile()` previously trusted the client-supplied storage path in its JSON metadata. It now accepts only `fileholder/img`, requires a plain filename, rejects dot segments, separators and control characters, returns HTTP 400 for invalid metadata, and no longer serializes raw exception objects in error responses. Normal metadata returned by `storeFile()` continues to work.
+- Added `tests/Feature/LegacySiteSectionMediaLifecycleTest.php` with ten cases covering staged upload and server extension allowlisting, single and comma-separated staging-name resolution, missing staged assets, single/multiple non-image file replacement, correct old-file cleanup, rejection of arbitrary/traversal paths and valid staged-file removal. The replacement tests use text files intentionally, isolating the storage move/delete path without invoking image conversion.
+
+**D2 verification:** PHP 8.4.24 syntax checks passed for `FileController.php` and the new feature-test source. PHPUnit has not run; the latest GitHub Actions attempt fails before any job steps or logs are allocated.
+
+**Remaining media risks and limits:**
+
+- The upload helper ignores the boolean return from `delete_files_from_fileholder()`; a staging cleanup failure may remain silent.
+- Image resizing/WebP conversion, local temporary-file cleanup, storage-driver exceptions, and database persistence failures have not yet been exercised with dedicated fixtures.
+- `imageValidate()` still has 20 call sites and combines image validation with fileholder lookup and upload. It remains in the controller until those contracts have executable regression coverage.
+- These changes correct the confirmed multi-file replacement path and constrain the fileholder delete endpoint; they do not yet constitute a complete media-service extraction.
 
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
 - Extract repeated localized content persistence after its update semantics are characterized.
