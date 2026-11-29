@@ -198,47 +198,14 @@ function get_state_cities($state_id)
 
 function get_files_from_fileholder($request, $file_input_name)
 {
-    $keyword                        = 'fileholder';
-    $fileholder_stored_file_path    = "fileholder/img";
-
-    $files_link = [];
-    if ($request->hasFile($file_input_name)) {
-        $input_name = $keyword.'-'.$file_input_name;
-        $file_name_array = explode(',', $request->$input_name);
-
-        foreach ($file_name_array as $item) {
-            $file_link = $fileholder_stored_file_path.'/'.$item;
-
-            if (Storage::disk(Storage::getDefaultDriver())->exists($file_link)) {
-                array_push($files_link, $file_link);
-            } else {
-                throw ValidationException::withMessages([
-                    $file_input_name => 'Uploaded file is not a proper file. Please upload valid file.',
-                ]);
-            }
-        }
-    } else {
-        throw ValidationException::withMessages([
-            $file_input_name => $file_input_name.' is required.',
-        ]);
-    }
-
-    return $files_link;
+    return app(\App\Services\LegacyMedia\FileholderStagingStore::class)
+        ->resolve($request, $file_input_name);
 }
 
 function delete_files_from_fileholder(array $files_link)
 {
-    foreach ($files_link as $item) {
-        if (Storage::disk(Storage::getDefaultDriver())->exists($item)) {
-            try {
-                Storage::disk(Storage::getDefaultDriver())->delete($item);
-            } catch (Exception $e) {
-                return false;
-            }
-        }
-    }
-
-    return true;
+    return app(\App\Services\LegacyMedia\FileholderStagingStore::class)
+        ->delete($files_link);
 }
 
 function upload_files_from_path_dynamic($files_path, $destination_path, $old_files = null)
