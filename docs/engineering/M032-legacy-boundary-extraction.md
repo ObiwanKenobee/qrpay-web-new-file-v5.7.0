@@ -172,11 +172,22 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **D3 verification:** The new coordinator passed PHP 8.4.24 syntax validation. PHPUnit and controller-level integration tests remain unexecuted because the local dependency tree is absent and GitHub Actions does not allocate a runner. The new fake-storage tests are authored but not yet proven by PHPUnit.
 
+**D4 — Image temporary-file isolation and cleanup implemented:**
+
+- Image uploads now generate a per-upload UUID and use it in both the local source-copy path and WebP conversion path. Concurrent uploads with the same original filename no longer share deterministic temporary paths.
+- Temporary files are resolved through `Storage::disk('local')->path()` rather than assuming the local disk is rooted at `storage/app`.
+- Both temporary paths are cleaned in a `finally` block after success or an exceptional exit. Cleanup exceptions do not mask the primary upload result.
+- Added two feature cases: same-name uploads use distinct work-file paths and leave no local temporary files after success; a forced WebP conversion exception also leaves no local temporary files.
+- The image resizing thresholds, original output naming and public upload helper signature are unchanged.
+
+**D4 verification:** The helper and two new feature cases have been reviewed in the PR diff. PHPUnit has not executed; the latest workflow attempt still fails before runner/job steps are allocated. The test cases therefore remain authored, not passing.
+
 **Remaining media risks and limits:**
 
 - The upload helper still ignores the boolean return from `delete_files_from_fileholder()`; a staging cleanup failure may remain silent.
-- Image resizing/WebP conversion, local temporary-file cleanup and storage-driver failure injection have not yet been exercised with dedicated fixtures.
+- The real WebP codec integration and storage-driver failure injection remain unverified. The new tests mock WebP conversion to isolate temporary-file lifecycle.
 - `imageValidate()` still owns request validation, staging lookup and upload orchestration. The persistence-ordering responsibility has been separated, but image transformation itself is not yet extracted.
+- A failure after one item has already been written during a multi-file helper call can still leave that earlier destination asset orphaned because the helper does not return its partial output list. Partial-batch destination rollback remains a separate follow-up.
 - A process interruption after upload but before database persistence can leave a new orphaned asset; a reconciliation mechanism is not included in this slice.
 - These changes improve replacement safety but do not yet constitute a complete media-service extraction.
 
