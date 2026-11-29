@@ -213,7 +213,7 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
     $output_files_name = [];
     $save_path = get_files_path($destination_path);
     $disk = Storage::disk(Storage::getDefaultDriver());
-    $batch = app(\\App\\Services\\LegacyMedia\\LegacyMediaUploadBatch::class);
+    $batch = app(\App\Services\LegacyMedia\LegacyMediaUploadBatch::class);
 
     try {
         foreach ($files_path as $path) {
@@ -319,7 +319,7 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
                         // Convert to WebP and save locally.
                         $webp = Webp::make($file_instance)->save($temp_path);
 
-                        $storedPath = $disk->putFileAs($save_path, new \\Illuminate\\Http\\File($temp_path), $store_file_name, [
+                        $storedPath = $disk->putFileAs($save_path, new \Illuminate\Http\File($temp_path), $store_file_name, [
                             'visibility' => 'public',
                         ]);
                     } else {
@@ -402,12 +402,12 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
     // destination batch that has already committed successfully.
     try {
         if (!delete_files_from_fileholder($files_path)) {
-            \\Illuminate\\Support\\Facades\\Log::warning('Unable to remove one or more staged Fileholder assets after a successful upload batch.', [
+            \Illuminate\Support\Facades\Log::warning('Unable to remove one or more staged Fileholder assets after a successful upload batch.', [
                 'files' => $files_path,
             ]);
         }
     } catch (Throwable $cleanupException) {
-        \\Illuminate\\Support\\Facades\\Log::warning('Unable to remove staged Fileholder assets after a successful upload batch.', [
+        \Illuminate\Support\Facades\Log::warning('Unable to remove staged Fileholder assets after a successful upload batch.', [
             'exception' => $cleanupException::class,
         ]);
     }
