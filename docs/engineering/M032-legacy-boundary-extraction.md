@@ -223,6 +223,15 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **Exit:** Media batch writes have explicit commit/rollback behavior and regression cases. Full verification and the remaining integration limits above are still outstanding.
 
+### M032-D7 — Database-aware blog deletion
+
+- Reversed `blogItemDelete()` ordering: the blog row is deleted inside a database transaction before its associated image is removed.
+- Reused `PendingBlogMediaReplacement` and added `persistThenCommit()`, which runs the record mutation first, deletes prior media only after it returns successfully, and retains prior media when the mutation throws.
+- A false result from `Blog::delete()` is treated as a failed deletion and aborts the transaction.
+- Added two regression cases proving media remains available during the delete callback and remains intact when the callback fails. The media lifecycle feature file now contains 21 authored cases.
+
+**D7 verification:** Controller/service/test changes were reviewed structurally. The new PHPUnit cases have not executed because the GitHub Actions runner issue remains unresolved. The database transaction and file cleanup cannot be treated as one atomic transaction: after a successful row deletion, storage cleanup failure can leave an unreferenced image, which is logged by the coordinator and requires reconciliation.
+
 ### M032-E — Split editorial and catalogue workflows
 
 - Move blog/category actions behind separate focused controllers/services.
@@ -247,7 +256,7 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 | Authorization | Correct guard, role, permission and actor context; unauthorized requests remain denied |
 | Section registry | Every supported slug/action; unknown slug and unknown action |
 | Localized content | Multiple languages, missing language, partial update, malformed payload |
-| Media lifecycle | Valid/invalid type and size, replacement, deletion, missing prior asset, storage failure |
+| Media lifecycle | Valid/invalid type and size, replacement, deletion, missing prior asset, storage failure, failed-delete retention |
 | Content CRUD | Create/update/delete and ownership/authorization behavior |
 | Routes | Names, HTTP verbs, middleware and controller resolution |
 | Regression | Full PHPUnit suite, existing verification gates and MySQL migration/route/concurrency job |
