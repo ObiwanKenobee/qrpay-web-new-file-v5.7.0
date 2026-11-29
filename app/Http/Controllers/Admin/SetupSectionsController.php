@@ -10,6 +10,7 @@ use App\Models\Admin\Language;
 use App\Models\Admin\SiteSections;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Support\LocalizedContentMapper;
 use App\Support\SiteSectionRegistry;
 use Exception;
 use Illuminate\Http\Request;
@@ -2683,27 +2684,15 @@ public function blogStatusUpdate(Request $request) {
         $languages = Language::get();
 
         $current_local = get_default_language_code();
-        $validation_rules = [];
-        $language_wise_data = [];
-        foreach($request->all() as $input_name => $input_value) {
-            foreach($languages as $language) {
-                $input_name_check = explode("_",$input_name);
-                $input_lang_code = array_shift($input_name_check);
-                $input_name_check = implode("_",$input_name_check);
-                if($input_lang_code == $language['code']) {
-                    if(array_key_exists($input_name_check,$basic_field_name)) {
-                        $langCode = $language['code'];
-                        if($current_local == $langCode) {
-                            $validation_rules[$input_name] = $basic_field_name[$input_name_check];
-                        }else {
-                            $validation_rules[$input_name] = str_replace("required","nullable",$basic_field_name[$input_name_check]);
-                        }
-                        $language_wise_data[$langCode][$input_name_check] = $input_value;
-                    }
-                    break;
-                }
-            }
-        }
+        $localized_content = LocalizedContentMapper::map(
+            $request->all(),
+            $languages,
+            $current_local,
+            $basic_field_name
+        );
+        $validation_rules = $localized_content['validation_rules'];
+        $language_wise_data = $localized_content['language_wise_data'];
+
         if($modal == null) {
             $validated = Validator::make($request->all(),$validation_rules)->validate();
         }else {
