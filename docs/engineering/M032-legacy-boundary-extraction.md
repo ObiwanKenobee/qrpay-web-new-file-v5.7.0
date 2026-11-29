@@ -157,16 +157,28 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 - `upload_files_from_path_dynamic()` returns a filename string for one asset and an array for multiple assets. It resizes/transcodes raster images, uses local temporary files for conversion, moves non-image files, and removes fileholder staging assets. Stored section values are basenames, not full storage paths.
 - **Confirmed replacement bug fixed:** the old-file array branch previously called `delete_file($item)` even though `delete_file()` checks the supplied path verbatim on the default disk. It now passes `$save_path.'/'.$item`, matching the existing single-file replacement branch.
 - **Fileholder deletion hardened:** `FileController::removeFile()` previously trusted the client-supplied storage path in its JSON metadata. It now accepts only `fileholder/img`, requires a plain filename, rejects dot segments, separators and control characters, returns HTTP 400 for invalid metadata, and no longer serializes raw exception objects in error responses. Normal metadata returned by `storeFile()` continues to work.
-- Added `tests/Feature/LegacySiteSectionMediaLifecycleTest.php` with eleven cases covering staged upload and server extension allowlisting, single and comma-separated staging-name resolution, missing staged assets, staged cleanup, single/multiple non-image file replacement, correct old-file cleanup, rejection of arbitrary/traversal paths and valid staged-file removal. The replacement tests use text files intentionally, isolating the storage move/delete path without invoking image conversion.
+- Added `tests/Feature/LegacySiteSectionMediaLifecycleTest.php` with fourteen cases covering staged upload and server extension allowlisting, single and comma-separated staging-name resolution, missing staged assets, staged cleanup, single/multiple non-image file replacement, correct old-file cleanup, rejection of arbitrary/traversal paths, valid staged-file removal, and deferred replacement commit/rollback behavior. The upload-replacement tests use text files intentionally, isolating storage move/delete behavior without invoking image conversion.
 
-**D2 verification:** PHP 8.4.24 syntax checks passed for `FileController.php` and the new feature-test source. PHPUnit has not run; the latest GitHub Actions attempt fails before any job steps or logs are allocated.
+**D2 verification:** PHP 8.4.24 syntax checks passed for `FileController.php`, `FileholderStagingStore.php` and the new `PendingSiteSectionMediaReplacements.php` service. PHPUnit has not run; the latest GitHub Actions attempt fails before any job steps or logs are allocated.
+
+**D3 — Safe section-image replacement ordering implemented:**
+
+- Added `App\\Services\\LegacyMedia\\PendingSiteSectionMediaReplacements` to track new and previous site-section media paths per controller request.
+- `imageValidate()` now uploads the new asset without passing the old filename to the legacy upload helper, then registers the new and old filenames with the coordinator.
+- All 15 site-section update/item handlers that use `imageValidate()` now commit the replacement only after their Eloquent write succeeds. This covers all 20 image input call sites in the controller.
+- Localized validation failures (including modal redirects) roll back the pending new assets. Upload exceptions and database persistence exceptions also trigger rollback, preserving the previous asset.
+- The coordinator logs cleanup failures. If deleting an old asset fails after the database write, the new database reference remains intact and the old file may remain orphaned; if rollback cleanup fails, the prior asset remains safe while the new file may need later reconciliation.
+- Added three fake-storage cases verifying that old media remains until commit, rollback removes the new file while retaining the old one, and multiple assets can be committed together.
+
+**D3 verification:** The new coordinator passed PHP 8.4.24 syntax validation. PHPUnit and controller-level integration tests remain unexecuted because the local dependency tree is absent and GitHub Actions does not allocate a runner. The new fake-storage tests are authored but not yet proven by PHPUnit.
 
 **Remaining media risks and limits:**
 
-- The upload helper ignores the boolean return from `delete_files_from_fileholder()`; a staging cleanup failure may remain silent.
-- Image resizing/WebP conversion, local temporary-file cleanup, storage-driver exceptions, and database persistence failures have not yet been exercised with dedicated fixtures.
-- `imageValidate()` still has 20 call sites and combines image validation with fileholder lookup and upload. It remains in the controller until those contracts have executable regression coverage.
-- These changes correct the confirmed multi-file replacement path and constrain the fileholder delete endpoint; they do not yet constitute a complete media-service extraction.
+- The upload helper still ignores the boolean return from `delete_files_from_fileholder()`; a staging cleanup failure may remain silent.
+- Image resizing/WebP conversion, local temporary-file cleanup and storage-driver failure injection have not yet been exercised with dedicated fixtures.
+- `imageValidate()` still owns request validation, staging lookup and upload orchestration. The persistence-ordering responsibility has been separated, but image transformation itself is not yet extracted.
+- A process interruption after upload but before database persistence can leave a new orphaned asset; a reconciliation mechanism is not included in this slice.
+- These changes improve replacement safety but do not yet constitute a complete media-service extraction.
 
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
 - Extract repeated localized content persistence after its update semantics are characterized.
