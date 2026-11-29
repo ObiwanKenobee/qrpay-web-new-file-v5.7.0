@@ -211,182 +211,206 @@ function delete_files_from_fileholder(array $files_link)
 function upload_files_from_path_dynamic($files_path, $destination_path, $old_files = null)
 {
     $output_files_name = [];
-    foreach ($files_path as $path) {
+    $save_path = get_files_path($destination_path);
+    $disk = Storage::disk(Storage::getDefaultDriver());
+    $batch = app(\\App\\Services\\LegacyMedia\\LegacyMediaUploadBatch::class);
 
-        $file_name = File::name($path);
-        $file_extension = File::extension($path);
-        $file_base_name = $file_name.'.'.$file_extension;
+    try {
+        foreach ($files_path as $path) {
+            // Prevent an earlier image's encoded bytes being reused for a later file.
+            unset($image_encode);
 
-        $file_mime_type = Storage::disk(Storage::getDefaultDriver())->mimeType($path);
-        $file_size = Storage::disk(Storage::getDefaultDriver())->size($path);
+            $file_name = File::name($path);
+            $file_extension = File::extension($path);
+            $file_base_name = $file_name.'.'.$file_extension;
 
-        $get_file = Storage::disk(Storage::getDefaultDriver())->get($path);
+            $file_mime_type = $disk->mimeType($path);
+            $file_size = $disk->size($path);
+            $get_file = $disk->get($path);
 
-        $save_path = get_files_path($destination_path);
+            $file_mime_type_array = explode('/', $file_mime_type);
+            if (array_shift($file_mime_type_array) == 'image' && $file_extension != 'svg') { // If Image
 
-        $file_mime_type_array = explode('/', $file_mime_type);
-        if (array_shift($file_mime_type_array) == 'image' && $file_extension != 'svg') { // If Image
+                $file = Image::make($get_file)->orientate();
 
-            $file = Image::make($get_file)->orientate();
+                $width = $file->width();
+                $height = $file->height();
 
-            $width = $file->width();
-            $height = $file->height();
+                $resulation_break_point = [2048, 2340, 2730, 3276, 4096, 5460, 8192];
+                $reduce_percentage = [12.5, 25, 37.5, 50, 62.5, 75];
 
-            $resulation_break_point = [2048, 2340, 2730, 3276, 4096, 5460, 8192];
-            $reduce_percentage = [12.5, 25, 37.5, 50, 62.5, 75];
-
-            // Dynamically Image Resizing & Move to Targeted folder
-            if ($width > 0 && $width < 2048) {
-                $new_width = $width;
-                try {
-
-                    $image_encode = $file->resize($new_width, null, function ($constraint) {
-                        $constraint->aspectRatio();
-                    })->encode($file_extension, 70);
-
-                } catch (Exception $e) {
-                    throw new Exception('Image upload failed. Please try again');
-                }
-            }
-
-            if ($width > 5460 && $width <= 6140) {
-                $new_width = 2048;
-                try {
-
-                    $image_encode = $file->resize($new_width, null, function ($constraint) {
-                        $constraint->aspectRatio();
-                    })->encode($file_extension, 70);
-
-                } catch (Exception $e) {
-                    throw new Exception('Image upload failed. Please try again');
-                }
-            } else {
-                for ($i = 0; $i < count($resulation_break_point); $i++) {
-                    if ($i != count($resulation_break_point) - 1) {
-                        if ($width >= $resulation_break_point[$i] && $width <= $resulation_break_point[$i + 1]) {
-                            $new_width = ceil($width - (($width * $reduce_percentage[$i]) / 100));
-                            try {
-
-                                $image_encode = $file->resize($new_width, null, function ($constraint) {
-                                    $constraint->aspectRatio();
-                                })->encode($file_extension, 70);
-
-                            } catch (Exception $e) {
-                                throw new Exception('Image upload failed. Please try again');
-                            }
-                        }
-                    }
-                }
-                if ($width > 8192) {
-                    $new_width = 2048;
+                // Dynamically Image Resizing & Move to Targeted folder
+                if ($width > 0 && $width < 2048) {
+                    $new_width = $width;
                     try {
-
                         $image_encode = $file->resize($new_width, null, function ($constraint) {
                             $constraint->aspectRatio();
                         })->encode($file_extension, 70);
-
                     } catch (Exception $e) {
-                        throw new Exception('Image upload failed. Please try again');
+                        throw new Exception('Image upload failed. Please try again', 0, $e);
                     }
                 }
-            }
 
-            if (isset($image_encode)) {
-                Storage::disk(Storage::getDefaultDriver())->put($path, $image_encode, [
-                    'visibility' => 'public',
-                ]);
-            }
-
-            $get_ultimate_file = Storage::disk(Storage::getDefaultDriver())->get($path);
-            $localDisk = Storage::disk('local');
-            $temporaryFileId = (string) Str::uuid();
-            $instance_temp_path = 'temp/'.$temporaryFileId.'_'.$file_base_name;
-            $webp_temp_path = null;
-
-            try {
-                if (!$localDisk->put($instance_temp_path, $get_ultimate_file)) {
-                    throw new Exception('Unable to create a temporary image file.');
+                if ($width > 5460 && $width <= 6140) {
+                    $new_width = 2048;
+                    try {
+                        $image_encode = $file->resize($new_width, null, function ($constraint) {
+                            $constraint->aspectRatio();
+                        })->encode($file_extension, 70);
+                    } catch (Exception $e) {
+                        throw new Exception('Image upload failed. Please try again', 0, $e);
+                    }
+                } else {
+                    for ($i = 0; $i < count($resulation_break_point); $i++) {
+                        if ($i != count($resulation_break_point) - 1) {
+                            if ($width >= $resulation_break_point[$i] && $width <= $resulation_break_point[$i + 1]) {
+                                $new_width = ceil($width - (($width * $reduce_percentage[$i]) / 100));
+                                try {
+                                    $image_encode = $file->resize($new_width, null, function ($constraint) {
+                                        $constraint->aspectRatio();
+                                    })->encode($file_extension, 70);
+                                } catch (Exception $e) {
+                                    throw new Exception('Image upload failed. Please try again', 0, $e);
+                                }
+                            }
+                        }
+                    }
+                    if ($width > 8192) {
+                        $new_width = 2048;
+                        try {
+                            $image_encode = $file->resize($new_width, null, function ($constraint) {
+                                $constraint->aspectRatio();
+                            })->encode($file_extension, 70);
+                        } catch (Exception $e) {
+                            throw new Exception('Image upload failed. Please try again', 0, $e);
+                        }
+                    }
                 }
 
-                $instance_temp_full_path = $localDisk->path($instance_temp_path);
-                $file_instance = new UploadedFile(
-                    $instance_temp_full_path,
-                    $file_base_name,
-                    $file_mime_type,
-                    $file_size,
-                );
+                // Transform in memory rather than rewriting the staged source.
+                $get_ultimate_file = isset($image_encode) ? $image_encode : $get_file;
+                $localDisk = Storage::disk('local');
+                $temporaryFileId = (string) Str::uuid();
+                $instance_temp_path = 'temp/'.$temporaryFileId.'_'.$file_base_name;
+                $webp_temp_path = null;
 
-                $store_file_name = $file_name.'.webp';
-                if ($file_extension != 'webp') {
-                    // Keep conversion files isolated across simultaneous uploads.
-                    $webp_temp_path = 'temp/'.$temporaryFileId.'_'.$store_file_name;
-                    $temp_path = $localDisk->path($webp_temp_path);
+                try {
+                    if (!$localDisk->put($instance_temp_path, $get_ultimate_file)) {
+                        throw new Exception('Unable to create a temporary image file.');
+                    }
 
-                    // Convert to WebP and save locally.
-                    $webp = Webp::make($file_instance)->save($temp_path);
+                    $instance_temp_full_path = $localDisk->path($instance_temp_path);
+                    $file_instance = new UploadedFile(
+                        $instance_temp_full_path,
+                        $file_base_name,
+                        $file_mime_type,
+                        $file_size,
+                    );
 
-                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, new \Illuminate\Http\File($temp_path), $store_file_name, [
-                        'visibility' => 'public',
-                    ]);
+                    $store_file_name = $file_name.'.webp';
+                    $destinationPath = rtrim($save_path, '/').'/'.$store_file_name;
+                    $batch->prepareWrite($destinationPath);
+
+                    if ($file_extension != 'webp') {
+                        // Keep conversion files isolated across simultaneous uploads.
+                        $webp_temp_path = 'temp/'.$temporaryFileId.'_'.$store_file_name;
+                        $temp_path = $localDisk->path($webp_temp_path);
+
+                        // Convert to WebP and save locally.
+                        $webp = Webp::make($file_instance)->save($temp_path);
+
+                        $storedPath = $disk->putFileAs($save_path, new \\Illuminate\\Http\\File($temp_path), $store_file_name, [
+                            'visibility' => 'public',
+                        ]);
+                    } else {
+                        $storedPath = $disk->putFileAs($save_path, $file_instance, $file_base_name, [
+                            'visibility' => 'public',
+                        ]);
+                    }
+
+                    if ($storedPath === false || $storedPath === null) {
+                        throw new Exception('An error occurred. Failed to upload file.');
+                    }
 
                     array_push($output_files_name, $store_file_name);
-                } else {
-                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, $file_instance, $file_base_name, [
-                        'visibility' => 'public',
-                    ]);
-                    array_push($output_files_name, $file_base_name);
-                }
-            } catch (Exception $e) {
-                throw new Exception('An error occurred. Failed to upload file.');
-            } finally {
-                // Cleanup runs for successful uploads and all exceptional exits.
-                foreach ([$instance_temp_path, $webp_temp_path] as $temporaryPath) {
-                    if ($temporaryPath === null) {
-                        continue;
-                    }
-
-                    try {
-                        if ($localDisk->exists($temporaryPath)) {
-                            $localDisk->delete($temporaryPath);
+                } catch (Exception $e) {
+                    throw new Exception('An error occurred. Failed to upload file.', 0, $e);
+                } finally {
+                    // Cleanup runs for successful uploads and all exceptional exits.
+                    foreach ([$instance_temp_path, $webp_temp_path] as $temporaryPath) {
+                        if ($temporaryPath === null) {
+                            continue;
                         }
-                    } catch (\Throwable $cleanupException) {
-                        // Temporary-file cleanup must not mask the upload result.
+
+                        try {
+                            if ($localDisk->exists($temporaryPath)) {
+                                $localDisk->delete($temporaryPath);
+                            }
+                        } catch (Throwable $cleanupException) {
+                            // Temporary-file cleanup must not mask the upload result.
+                        }
                     }
                 }
-            }
+            } else { // IF Other Files
+                $destinationPath = rtrim($save_path, '/').'/'.$file_base_name;
+                $batch->prepareWrite($destinationPath);
 
-        } else { // IF Other Files
-
-            try {
-                Storage::disk(Storage::getDefaultDriver())->move($path, rtrim($save_path, '/').'/'.$file_base_name);
+                // Copy until the whole batch succeeds; staged inputs are deleted afterwards.
+                if (!$disk->copy($path, $destinationPath)) {
+                    throw new Exception('An error occurred. Failed to upload file.');
+                }
 
                 array_push($output_files_name, $file_base_name);
-            } catch (Exception $e) {
-                throw new Exception('An error occurred. Failed to upload file.');
             }
         }
 
-        // Delete Old Files if exists
+        // Delete old files only after every new destination has been written.
         try {
-            if ($old_files) {
-                if (is_array($old_files)) {
-                    // Delete Multiple File
-                    foreach ($old_files as $item) {
-                        $file_link = $save_path.'/'.$item;
-                        delete_file($file_link);
-                    }
-                } elseif (is_string($old_files)) {
-                    // Delete Single File
-                    $file_link = $save_path.'/'.$old_files;
-                    delete_file($file_link);
+            $oldFiles = [];
+            if (is_array($old_files)) {
+                $oldFiles = $old_files;
+            } elseif (is_string($old_files) && $old_files !== '') {
+                $oldFiles = [$old_files];
+            }
+
+            foreach ($oldFiles as $oldFile) {
+                if (!is_string($oldFile) || $oldFile === '') {
+                    continue;
+                }
+
+                $oldPath = rtrim($save_path, '/').'/'.$oldFile;
+                if ($batch->wasWritten($oldPath)) {
+                    continue;
+                }
+
+                $batch->prepareRemoval($oldPath);
+                if ($disk->exists($oldPath) && !$disk->delete($oldPath)) {
+                    throw new Exception('Unable to delete a previous media file.');
                 }
             }
         } catch (Exception $e) {
-            throw new Exception('An error occurred. Failed to delete old file.');
+            throw new Exception('An error occurred. Failed to delete old file.', 0, $e);
         }
+
+        $batch->commit();
+    } catch (Throwable $exception) {
+        $batch->rollback();
+        throw $exception;
     }
 
-    delete_files_from_fileholder($files_path);
+    // A failed staging cleanup should be observable but must not undo a
+    // destination batch that has already committed successfully.
+    try {
+        if (!delete_files_from_fileholder($files_path)) {
+            \\Illuminate\\Support\\Facades\\Log::warning('Unable to remove one or more staged Fileholder assets after a successful upload batch.', [
+                'files' => $files_path,
+            ]);
+        }
+    } catch (Throwable $cleanupException) {
+        \\Illuminate\\Support\\Facades\\Log::warning('Unable to remove staged Fileholder assets after a successful upload batch.', [
+            'exception' => $cleanupException::class,
+        ]);
+    }
 
     if (count($output_files_name) == 1) {
         return $output_files_name[0];
