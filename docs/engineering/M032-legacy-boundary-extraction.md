@@ -121,6 +121,13 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 **Verification status:** A structural comparison against the original `main` mapping confirmed all 24 slugs and 86 actions match exactly. The PHP source and test files have been inspected; PHPUnit and full Laravel feature execution remain unverified because the CI runner allocation issue is unresolved (issue #42).
 
+**Validation extraction deliberately deferred:**
+
+- `contentValidate()` currently has 56 call sites and combines language-aware rule construction, default-language required/nullable behavior, and validation.
+- Its optional modal argument changes the return contract: normal paths return language data, while modal validation failure returns a redirect response with errors and modal state.
+- `imageValidate()` is called by 20 section workflows and combines image validation with fileholder lookup, upload and replacement of an existing asset.
+- These are not interchangeable pure validators. Extracting them safely requires call-site classification and tests for localized input, modal failures, optional images, replacement and storage errors. Keep these methods in place for this registry-only slice.
+
 - Extract the section slug/action allowlist into a dedicated registry.
 - Preserve the existing HTTP routes and response behavior.
 - Replace implicit/unbounded dispatch with an explicit, tested mapping.
