@@ -2707,11 +2707,22 @@ public function blogItemDelete(Request $request) {
 
     $blog = Blog::findOrFail($request->target);
 
-    try{
-        $image_link = get_files_path('blog') . '/' . $blog->image;
-        delete_file($image_link);
-        $blog->delete();
-    }catch(Exception $e) {
+    // Retain the image until the blog row has been deleted successfully.
+    $this->blogMediaReplacement->stage(
+        get_files_path('blog'),
+        [],
+        $blog->image
+    );
+
+    try {
+        $this->blogMediaReplacement->persistThenCommit(function () use ($blog): void {
+            DB::transaction(function () use ($blog): void {
+                if (!$blog->delete()) {
+                    throw new \RuntimeException('Blog deletion did not persist.');
+                }
+            });
+        });
+    } catch (\Throwable $exception) {
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
