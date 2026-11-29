@@ -152,6 +152,10 @@ Do not introduce a generic repository layer merely to wrap Eloquent. Extract onl
 
 - `imageValidate()` is used at 20 call sites and couples image rules to fileholder lookup, upload and replacement.
 - Before extracting it, characterize the implementations of `get_files_from_fileholder()` and `upload_files_from_path_dynamic()`, including storage paths, old-file cleanup, return values and failure behavior.
+- Initial source inspection found that `upload_files_from_path_dynamic()` returns a string for one uploaded file and an array for multiple files; it transcodes/resizes images, uses local temporary files, moves non-image files, and removes fileholder sources after processing.
+- The old-file array branch builds a destination-prefixed `$file_link` but calls `delete_file($item)`; `delete_file()` checks the supplied path directly on the default storage disk. If array members are bare filenames (as opposed to full storage paths), old-file cleanup may fail. The actual stored value shape must be confirmed with fixtures before correcting this.
+- The return value of `delete_files_from_fileholder()` is ignored by the upload helper, so cleanup failure is currently not surfaced to its caller. Characterize this behavior before changing failure semantics.
+- These are investigation findings, not fixes: no upload/delete code was changed in D1.
 - Do not mix file deletion, upload and database persistence into one untested service move.
 
 - Extract media lifecycle only after upload, replacement, delete and failure behavior are covered.
