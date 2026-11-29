@@ -91,8 +91,10 @@ class FileController extends Controller
             || $file_info->path !== 'fileholder/img'
             || !is_string($file_info->file_name)
             || $file_info->file_name === ''
+            || in_array($file_info->file_name, ['.', '..'], true)
             || basename($file_info->file_name) !== $file_info->file_name
             || str_contains($file_info->file_name, '\\')
+            || preg_match('/[\x00-\x1F\x7F]/', $file_info->file_name)
         ) {
             return response()->json([
                 'status' => false,
