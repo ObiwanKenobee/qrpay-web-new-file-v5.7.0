@@ -455,4 +455,49 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         Storage::assertMissing($stagedPath);
     }
 
+    public function test_blog_deletion_removes_old_media_only_after_record_deletion_succeeds(): void
+    {
+        $destination = get_files_path('blog');
+        $oldImagePath = $destination.'/blog-to-delete.webp';
+
+        Storage::put($oldImagePath, 'previous blog image bytes');
+
+        $replacement = app(PendingBlogMediaReplacement::class);
+        $replacement->stage($destination, [], 'blog-to-delete.webp');
+
+        $recordDeleted = false;
+
+        $this->assertTrue($replacement->persistThenCommit(function () use (&$recordDeleted, $oldImagePath): void {
+            // The old image must remain available until the database mutation succeeds.
+            Storage::assertExists($oldImagePath);
+            $recordDeleted = true;
+        }));
+
+        $this->assertTrue($recordDeleted);
+        Storage::assertMissing($oldImagePath);
+    }
+
+    public function test_failed_blog_deletion_retains_the_previous_image(): void
+    {
+        $destination = get_files_path('blog');
+        $oldImagePath = $destination.'/blog-delete-failure.webp';
+
+        Storage::put($oldImagePath, 'previous blog image bytes');
+
+        $replacement = app(PendingBlogMediaReplacement::class);
+        $replacement->stage($destination, [], 'blog-delete-failure.webp');
+
+        try {
+            $replacement->persistThenCommit(function (): void {
+                throw new \RuntimeException('database deletion failed');
+            });
+
+            $this->fail('A failed blog deletion must propagate its exception.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('database deletion failed', $exception->getMessage());
+        }
+
+        Storage::assertExists($oldImagePath);
+    }
+
 }
