@@ -81,7 +81,16 @@ final class PendingSiteSectionMediaReplacements
      */
     private function deletePaths(array $paths, string $context): bool
     {
-        $disk = $this->filesystems->disk();
+        try {
+            $disk = $this->filesystems->disk();
+        } catch (Throwable $exception) {
+            Log::warning("Unable to resolve storage for {$context}.", [
+                'exception' => $exception::class,
+            ]);
+
+            return false;
+        }
+
         $success = true;
 
         foreach ($paths as $path) {
