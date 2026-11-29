@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class SetupSectionsController extends Controller
@@ -2574,7 +2575,9 @@ public function blogItemStore(Request $request){
         // Keep the new image and staged source until Blog::create succeeds.
         $this->blogMediaReplacement->stage(get_files_path('blog'), $upload);
 
-        Blog::create($validated);
+        DB::transaction(function () use ($validated) {
+            Blog::create($validated);
+        });
     } catch (\Throwable $exception) {
         $this->blogMediaReplacement->rollback();
 
@@ -2658,9 +2661,11 @@ public function blogItemUpdate(Request $request) {
             );
         }
 
-        if (!$blog->update($validated)) {
-            throw new \RuntimeException('Blog update did not persist.');
-        }
+        DB::transaction(function () use ($blog, $validated) {
+            if (!$blog->update($validated)) {
+                throw new \RuntimeException('Blog update did not persist.');
+            }
+        });
     } catch (\Throwable $exception) {
         $this->blogMediaReplacement->rollback();
 
