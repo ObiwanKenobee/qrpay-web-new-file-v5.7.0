@@ -1345,7 +1345,7 @@ function admin_permission_by_name_array($names)
 // Role Permission END
 function remove_spaces($string)
 {
-    return str_replace(' ', "", $string);
+    return \App\Support\LegacyTextFormatter::removeSpaces($string);
 }
 
 function get_admin_notifications()
@@ -1987,7 +1987,7 @@ function selectedLangDir(){
 }
 function textLength($string, $length = 120)
 {
-    return Illuminate\Support\Str::limit($string, $length);
+    return \App\Support\LegacyTextFormatter::limit($string, $length);
 }
 function showDate($date, $format = 'd-m-Y')
 {
@@ -2832,13 +2832,7 @@ function get_full_url_host(){
 //     return $full_url_host;
 // }
 function getFirstChar($sentence){
-    $words = explode(" ", $sentence);
-    $firstChars = "";
-    foreach ($words as $word) {
-        $firstChars .= substr($word, 0, 1);
-    }
-
-    return $firstChars;
+    return \App\Support\LegacyTextFormatter::initials($sentence);
 }
 function scheduleBillPayApiCall($payBill){
     $submittedAt = $payBill['submittedAt'];
