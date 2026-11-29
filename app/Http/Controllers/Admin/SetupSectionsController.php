@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class SetupSectionsController extends Controller
 {
@@ -2681,13 +2682,13 @@ private function cleanupBlogFileholderAssets(array $stagedImagePaths): void
 
     try {
         if (!delete_files_from_fileholder($stagedImagePaths)) {
-            \\Illuminate\\Support\\Facades\\Log::warning(
+            Log::warning(
                 'Unable to remove staged Fileholder assets after a successful blog media write.',
                 ['files' => $stagedImagePaths]
             );
         }
     } catch (\Throwable $exception) {
-        \\Illuminate\\Support\\Facades\\Log::warning(
+        Log::warning(
             'Unable to remove staged Fileholder assets after a successful blog media write.',
             ['exception' => $exception::class]
         );
