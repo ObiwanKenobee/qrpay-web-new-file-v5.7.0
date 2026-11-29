@@ -11,6 +11,7 @@ use App\Models\Admin\SiteSections;
 use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Support\LocalizedContentMapper;
+use App\Services\LegacyMedia\PendingSiteSectionMediaReplacements;
 use App\Support\SiteSectionRegistry;
 use Exception;
 use Illuminate\Http\Request;
@@ -23,8 +24,9 @@ class SetupSectionsController extends Controller
 {
     protected $languages;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly PendingSiteSectionMediaReplacements $mediaReplacements
+    ) {
         $this->languages = Language::whereNot('code',LanguageConst::NOT_REMOVABLE)->get();
     }
 
@@ -167,7 +169,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -218,7 +222,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -268,7 +274,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -307,7 +315,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -356,7 +366,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -494,7 +506,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -631,7 +645,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -675,7 +691,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -853,7 +871,9 @@ public function aboutUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1022,7 +1042,9 @@ public function pricingUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1922,7 +1944,9 @@ public function brandItemStore(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1950,7 +1974,9 @@ public function brandItemUpdate(Request $request,$slug) {
         $section->update([
             'value' => $section_values,
         ]);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2058,7 +2084,9 @@ public function testimonialItemStore(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2104,7 +2132,9 @@ public function testimonialItemUpdate(Request $request,$slug) {
         $section->update([
             'value' => $section_values,
         ]);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2217,7 +2247,9 @@ public function  footerUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2694,13 +2726,25 @@ public function blogStatusUpdate(Request $request) {
         $language_wise_data = $localized_content['language_wise_data'];
 
         if($modal == null) {
-            $validated = Validator::make($request->all(),$validation_rules)->validate();
+            try {
+                $validated = Validator::make($request->all(),$validation_rules)->validate();
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                throw $exception;
+            }
         }else {
             $validator = Validator::make($request->all(),$validation_rules);
             if($validator->fails()) {
+                $this->mediaReplacements->rollback();
                 return back()->withErrors($validator)->withInput()->with("modal",$modal);
             }
-            $validated = $validator->validate();
+
+            try {
+                $validated = $validator->validate();
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                throw $exception;
+            }
         }
 
         return $language_wise_data;
@@ -2715,13 +2759,31 @@ public function blogStatusUpdate(Request $request) {
      */
     public function imageValidate($request,$input_name,$old_image) {
         if($request->hasFile($input_name)) {
-            $image_validated = Validator::make($request->only($input_name),[
-                $input_name         => "image|mimes:png,jpg,webp,jpeg,svg",
-            ])->validate();
+            $image = [];
 
-            $image = get_files_from_fileholder($request,$input_name);
-            $upload = upload_files_from_path_dynamic($image,'site-section',$old_image);
-            return $upload;
+            try {
+                Validator::make($request->only($input_name),[
+                    $input_name         => "image|mimes:png,jpg,webp,jpeg,svg",
+                ])->validate();
+
+                $image = get_files_from_fileholder($request,$input_name);
+
+                // Keep the previous asset until the section record is persisted.
+                $upload = upload_files_from_path_dynamic($image,'site-section');
+                $this->mediaReplacements->stage(
+                    get_files_path('site-section'),
+                    $upload,
+                    $old_image
+                );
+
+                return $upload;
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                if ($image !== []) {
+                    delete_files_from_fileholder($image);
+                }
+                throw $exception;
+            }
         }
 
         return false;
