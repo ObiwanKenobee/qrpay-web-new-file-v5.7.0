@@ -325,7 +325,7 @@ function upload_files_from_path_dynamic($files_path, $destination_path, $old_fil
                     // Convert to WebP and save locally.
                     $webp = Webp::make($file_instance)->save($temp_path);
 
-                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, new IlluminateHttpFile($temp_path), $store_file_name, [
+                    Storage::disk(Storage::getDefaultDriver())->putFileAs($save_path, new \\Illuminate\\Http\\File($temp_path), $store_file_name, [
                         'visibility' => 'public',
                     ]);
 
