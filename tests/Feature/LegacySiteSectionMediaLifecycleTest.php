@@ -354,9 +354,9 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         Storage::put('frontend/images/site-section/old-one.txt', 'previous old asset one');
         Storage::put('frontend/images/site-section/old-two.txt', 'previous old asset two');
 
-        \\Buglinjo\\LaravelWebp\\Facades\\Webp::shouldReceive('make')
+        \Buglinjo\LaravelWebp\Facades\Webp::shouldReceive('make')
             ->once()
-            ->andThrow(new \\RuntimeException('forced conversion failure'));
+            ->andThrow(new \RuntimeException('forced conversion failure'));
 
         try {
             upload_files_from_path_dynamic(
@@ -370,7 +370,7 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
             );
 
             $this->fail('The image conversion failure should abort the entire upload batch.');
-        } catch (\\Exception $exception) {
+        } catch (\Exception $exception) {
             $this->assertSame('An error occurred. Failed to upload file.', $exception->getMessage());
         }
 
