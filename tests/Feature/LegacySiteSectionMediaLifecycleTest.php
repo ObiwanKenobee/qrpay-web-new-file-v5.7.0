@@ -107,6 +107,17 @@ class LegacySiteSectionMediaLifecycleTest extends TestCase
         get_files_from_fileholder($request, 'banner_image');
     }
 
+    public function test_fileholder_cleanup_removes_existing_staged_assets(): void
+    {
+        Storage::put('fileholder/img/temporary.txt', 'temporary upload');
+
+        $this->assertTrue(
+            delete_files_from_fileholder(['fileholder/img/temporary.txt'])
+        );
+
+        Storage::assertMissing('fileholder/img/temporary.txt');
+    }
+
     public function test_single_file_replacement_removes_the_old_destination_file(): void
     {
         Storage::put('fileholder/img/new-banner.txt', 'new asset');
