@@ -515,7 +515,7 @@ A protocol exchange-offer projection MUST include a non-null timestamp for each 
 - `dispatched` requires both `accepted_at` and `dispatched_at`;
 - `received` requires `accepted_at`, `dispatched_at`, and `received_at`;
 - `cancelled` requires `cancelled_at`;
-- `expired` requires a non-null `expires_at`.
+- `expired` requires a non-null `expires_at` deadline; it is not the timestamp at which the platform recorded the expiry determination.
 
 Timestamps for transitions that have not occurred MUST be omitted or represented as null. Under the current lifecycle, `cancelled` and `expired` are pre-acceptance outcomes; a projection in either state MUST NOT contain acceptance, dispatch, or receipt timestamps. A `declined` projection MUST NOT contain an acceptance timestamp. An `offered` projection MUST NOT contain a timestamp for a later lifecycle transition.
 
