@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:provenance-manifest",
+  "title": "Sanctum Scan Participant Provenance Manifest",
+  "description": "Schema for the current participant provenance export envelope. The envelope schema_version 1.0.0 is independent of the protocol schema pack version 0.1.0. The digest is over data only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest",
+    "data"
+  ],
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schema_version",
+        "generated_at",
+        "hash_algorithm",
+        "hash_scope",
+        "content_sha256"
+      ],
+      "properties": {
+        "format": {
+          "const": "sanctum-scan-participant-provenance"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "generated_at": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        "hash_algorithm": {
+          "const": "SHA-256"
+        },
+        "hash_scope": {
+          "const": "data"
+        },
+        "content_sha256": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/sha256"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exchange",
+        "dispute",
+        "evidence",
+        "events"
+      ],
+      "properties": {
+        "exchange": {
+          "type": "object",
+          "description": "Participant-scoped exchange snapshot as defined by provenance export schema 1.0.0."
+        },
+        "dispute": {
+          "type": "object",
+          "description": "Participant-scoped dispute snapshot as defined by provenance export schema 1.0.0."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
