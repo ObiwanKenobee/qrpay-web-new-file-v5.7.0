@@ -48,7 +48,7 @@ Use a JSON Schema Draft 2020-12 validator and load `common.schema.json` so its U
 Example using AJV CLI 5 and ajv-formats:
 
 ```bash
-npx --yes ajv-cli@5 validate --spec=draft2020 \
+npx --yes ajv-cli@5 validate --spec=draft2020 -c ajv-formats \
   -s docs/protocol/schemas/economic-resource.schema.json \
   -r docs/protocol/schemas/common.schema.json \
   -d docs/protocol/schemas/examples/economic-resource.json
