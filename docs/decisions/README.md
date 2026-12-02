@@ -19,10 +19,12 @@ implemented decisions are now registered as ADRs 0020–0022 below.
 
 ## Numbering
 
-The next available number after ADR 0024 is **0025**. ADR 0014 remains
-intentionally unassigned; the old provenance-hardening filename is retained
-only as a compatibility pointer. The provenance decisions use new identifiers
-0020–0022 rather than reusing 0012–0014. Numbers are never recycled.
+ADR 0025 (claim-level provenance) and ADR 0026 (exchange-offer
+projection timestamp invariants) are proposed in the current review queue.
+ADR 0014 remains intentionally unassigned; the old provenance-hardening
+filename is retained only as a compatibility pointer. The provenance
+decisions use new identifiers 0020–0022 rather than reusing 0012–0014.
+Numbers are never recycled.
 
 ## Index
 
