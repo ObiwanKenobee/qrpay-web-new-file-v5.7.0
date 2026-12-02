@@ -36,13 +36,13 @@ The exchange-offer schema now checks state-specific timestamp presence and absen
 
 | Current status | Required timestamps | Forbidden non-null timestamps |
 |---|---|---|
-| `offered` | None beyond `issued_at` | accepted, declined, dispatched, received, cancelled |
-| `accepted` | accepted | declined, dispatched, received, cancelled |
-| `declined` | declined | accepted, dispatched, received, cancelled |
-| `dispatched` | accepted, dispatched | declined, received, cancelled |
-| `received` | accepted, dispatched, received | declined, cancelled |
-| `cancelled` | cancelled | accepted, declined, dispatched, received |
-| `expired` | non-null `expires_at` | accepted, declined, dispatched, received, cancelled |
+| `offered` | None beyond `issued_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at`, `cancelled_at` |
+| `accepted` | `accepted_at` | `declined_at`, `dispatched_at`, `received_at`, `cancelled_at` |
+| `declined` | `declined_at` | `accepted_at`, `dispatched_at`, `received_at`, `cancelled_at` |
+| `dispatched` | `accepted_at`, `dispatched_at` | `declined_at`, `received_at`, `cancelled_at` |
+| `received` | `accepted_at`, `dispatched_at`, `received_at` | `declined_at`, `cancelled_at` |
+| `cancelled` | `cancelled_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at` |
+| `expired` | Non-null `expires_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at`, `cancelled_at` |
 
 A timestamp that is not applicable to the current state may be omitted or explicitly set to `null`. A timestamp required by the current state must be a valid date-time and non-null.
 
