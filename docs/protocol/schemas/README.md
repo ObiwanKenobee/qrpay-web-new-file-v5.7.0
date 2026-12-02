@@ -42,9 +42,9 @@ The exchange-offer schema now checks state-specific timestamp presence and absen
 | `dispatched` | `accepted_at`, `dispatched_at` | `declined_at`, `received_at`, `cancelled_at` |
 | `received` | `accepted_at`, `dispatched_at`, `received_at` | `declined_at`, `cancelled_at` |
 | `cancelled` | `cancelled_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at` |
-| `expired` | Non-null `expires_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at`, `cancelled_at` |
+| `expired` | Non-null expiry deadline `expires_at` | `accepted_at`, `declined_at`, `dispatched_at`, `received_at`, `cancelled_at` |
 
-A timestamp that is not applicable to the current state may be omitted or explicitly set to `null`. A timestamp required by the current state must be a valid date-time and non-null.
+A timestamp that is not applicable to the current state may be omitted or explicitly set to `null`. A transition timestamp required by the current state must be a valid date-time and non-null. For `expired`, `expires_at` is the deadline, not the time the platform recorded the expiry determination; that determination belongs in the event history.
 
 These checks validate a current-state projection. They do not prove that the underlying action happened, that the actor was authorised, or that an expiry timestamp is in the past. Chronological ordering, actor authority and event-history integrity require separate semantic and runtime checks. An expired offer is not a payment status.
 
