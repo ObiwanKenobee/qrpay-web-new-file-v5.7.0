@@ -40,9 +40,21 @@ Do not change account or organization policy through an application code PR. The
 Run from a clean checkout with the repository's supported PHP and Composer dependencies installed:
 
 ```bash
-composer install --prefer-dist --no-interaction --no-progress
 cp .env.example .env
 php artisan key:generate --force
+composer install --prefer-dist --no-interaction --no-progress
+
+export APP_ENV=testing
+export APP_DEBUG=true
+export DB_CONNECTION=sqlite
+export DB_DATABASE=:memory:
+export CACHE_STORE=array
+export CACHE_DRIVER=array
+export QUEUE_CONNECTION=sync
+export SESSION_DRIVER=array
+export MAIL_MAILER=array
+export BCRYPT_ROUNDS=4
+
 composer check
 ```
 
