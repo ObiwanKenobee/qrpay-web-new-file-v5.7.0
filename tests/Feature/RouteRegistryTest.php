@@ -55,6 +55,58 @@ class RouteRegistryTest extends TestCase
         $this->assertNotNull($routes->getByName('sanctum.scan.public'));
     }
 
+
+    public function test_user_sanctum_routes_keep_account_and_pin_guards(): void
+    {
+        $routes = Route::getRoutes();
+
+        $expectations = [
+            'api.user.sanctum.exchanges.index' => [
+                'CheckStatusApiUser',
+                'user.google.two.factor.api',
+            ],
+            'api.user.sanctum.exchanges.dispute.evidence.store' => [
+                'CheckStatusApiUser',
+                'user.google.two.factor.api',
+                'user.pin.setup.guard',
+            ],
+            'api.user.sanctum.exchanges.dispute.evidence.provenance' => [
+                'CheckStatusApiUser',
+                'user.google.two.factor.api',
+                'user.pin.setup.guard',
+            ],
+            'api.user.sanctum.exchanges.payment-reference' => [
+                'CheckStatusApiUser',
+                'user.google.two.factor.api',
+                'user.pin.setup.guard',
+                'api.kyc',
+            ],
+        ];
+
+        foreach ($expectations as $name => $expectedMiddleware) {
+            $route = $routes->getByName($name);
+
+            $this->assertNotNull($route, "Missing expected route {$name}.");
+
+            foreach ($expectedMiddleware as $middleware) {
+                $this->assertContains(
+                    $middleware,
+                    $route->middleware(),
+                    "Route {$name} must retain {$middleware}."
+                );
+            }
+        }
+
+        $dashboard = collect($routes)->first(
+            fn ($route): bool => $route->uri() === 'api/user/dashboard'
+                && in_array('GET', $route->methods(), true)
+        );
+
+        $this->assertNotNull($dashboard, 'The authenticated user dashboard route must remain registered.');
+        $this->assertContains('CheckStatusApiUser', $dashboard->middleware());
+        $this->assertContains('user.google.two.factor.api', $dashboard->middleware());
+    }
+
     public function test_route_names_are_globally_unique_outside_the_tracked_legacy_allowlist(): void
     {
         $allowlist = $this->allowlist()['duplicate_names'];
