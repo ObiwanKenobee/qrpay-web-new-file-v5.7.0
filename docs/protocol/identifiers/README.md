@@ -37,6 +37,20 @@ This is a recommendation, not an approved storage decision. A polymorphic subjec
 
 Each user account and each merchant account receives a distinct participant identifier by default. Similar names, email addresses, telephone numbers or usernames do not establish identity or permit automatic merging.
 
+## M042 registry foundation (under review)
+
+M042 adds the proposed central registry migration, strict UUIDv4 URN profile, twelve stable subject codes, and a Laravel allocator/resolver service. The implementation is under review and does not alter existing domain primary keys or foreign keys.
+
+Issuance and retirement are disabled by default with:
+
+```dotenv
+SANCTUM_SCAN_PROTOCOL_IDENTIFIERS_ENABLED=false
+```
+
+Do not enable the flag until ADR 0024, the object vocabulary, schema compatibility plan, and rollout gates are accepted. Allocation requires the subject's creation transaction; repeated allocation is idempotent; resolution uses only the configured subject allowlist; retired IDs are retained and never reissued. No automatic model hooks, backfill, serializer, endpoint, or public ID exposure is included in M042.
+
+See [M042 engineering record](../../engineering/M042-protocol-identifier-registry-foundation.md) for implementation scope, tests, verification limits, and acceptance gates.
+
 ## Boundaries
 
 - The scan-token secret and `reference_hash` remain separate from the scan-reference object's protocol ID.
