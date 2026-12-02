@@ -13,7 +13,7 @@ Ensure that an exchange-offer's current status cannot contradict its lifecycle t
 
 - Add state-specific conditional rules to `exchange-offer.schema.json`.
 - Require the current state's timestamp and all predecessor timestamps for `dispatched` and `received`.
-- Require a non-null expiry time for `expired`.
+- Require a non-null expiry deadline (`expires_at`) for `expired`; the event history, not this field, records when the expiry determination was recorded.
 - Reject contradictory timestamps for mutually exclusive or not-yet-reached states.
 - Add positive schema fixtures for accepted, declined, dispatched, received, cancelled and expired offers.
 - Add negative fixtures for absent and contradictory timestamp combinations.
