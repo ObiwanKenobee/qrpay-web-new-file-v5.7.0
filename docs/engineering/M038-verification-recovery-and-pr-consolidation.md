@@ -135,3 +135,47 @@ M038 does not:
 ## Next milestone
 
 Once verification is restored and the PR queue is consolidated, resume protocol work with the next decision-backed engineering change. Claim persistence remains blocked on explicit review of ADR 0024's object-type vocabulary and ADR 0025's claim/evidence semantics.
+
+## Updated diagnosis — 2026-12-02
+
+The follow-up review narrows the possible causes but does not identify the account-specific root cause.
+
+### Public repository and hosted-runner billing
+
+The repository metadata identifies `qrpay-web-new-file-v5.7.0` as **public** and owned by the personal GitHub account `ObiwanKenobee` (not an organization). GitHub's billing documentation states that standard GitHub-hosted runners are free for public repositories. Therefore, exhaustion of the included Actions minutes for a private repository is not a good fit for these runs. An account-level restriction or a platform-side runner dispatch fault remains possible.
+
+Reference: [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage).
+
+### Public service status
+
+GitHub's public status page reported all systems operational on 2026-12-02, including Actions, and listed no incident for that date. It records a separate Actions incident on 2026-11-29 as resolved. This makes a currently declared broad outage less likely, but public status cannot rule out a problem scoped to one account.
+
+Reference: [GitHub Status](https://www.githubstatus.com/).
+
+### Account-level disabled state
+
+GitHub's repository Actions-settings documentation explicitly warns that an account or repository can be in a separate GitHub-controlled disabled state. In that case changing normal repository Actions settings will not restore access; the documentation directs the owner to contact GitHub Support.
+
+Reference: [Managing GitHub Actions settings for a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository).
+
+### Re-run and log observations
+
+The GitHub Actions API accepted re-run requests for runs 46893950339 (ADR 0016 gates), 46893950178 (Laravel 12 Verification) and 46893950170 (CodeQL). The queried original run records remained `startup_failure` at attempt 1; attempt 2 was not exposed. Job-log retrieval returned `BlobNotFound`, consistent with no runner log blob being created. These observations do not establish an application-level test failure.
+
+### Support escalation data
+
+The owner should inspect `Repository → Settings → Actions → General` and the account-level Settings → Actions state. If GitHub shows an account/repository disabled notice, or settings appear enabled while new standard-hosted jobs continue to have zero runner allocation, request a GitHub-side account-state and runner-dispatch investigation.
+
+Include these workflow runs and job IDs:
+
+- [46893950339](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893950339): jobs 143505196183 (G1/G2/G3/G7/G8), 143505196686 (protocol schema), 143505196818 (G4/G5).
+- [46893950178](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893950178): job 143505196926 (Laravel 12 Verification).
+- [46893950170](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893950170): jobs 143505198073 (CodeQL Actions) and 143505198492 (CodeQL JavaScript/TypeScript).
+- Cross-repository reproduction on `ObiwanKenobee/atlas-sanctum-ym` is documented in [issue #21](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/issues/21).
+
+GitHub's support guidance asks for exact workflow-run URLs and the relevant workflow YAML files; attach the workflow files as text and redact any secrets. Support availability depends on plan: paid plans can directly contact support; Free accounts can use GitHub Community for most issues and can still contact Support for account issues.
+
+References: [Getting help from GitHub Support about Actions](https://docs.github.com/en/actions/how-tos/get-support) · [Creating a support ticket](https://docs.github.com/en/support/contacting-github-support/creating-a-support-ticket).
+
+This integration can read repository/PR/run metadata and retry jobs, but it does not expose the owner account's Actions enablement or billing controls and cannot submit an authenticated GitHub Support request. No account setting has been changed.
+
