@@ -32,7 +32,7 @@ Do not substitute one version for the other. The provenance manifest schema deli
 
 ## Important mapping notes
 
-1. Protocol identifiers are opaque strings. Existing Laravel integer primary keys are implementation details and MUST be mapped to stable protocol identifiers at an interoperability boundary. Do not expose internal database identifiers as public protocol identifiers.
+1. Protocol identifiers are opaque strings. Existing Laravel integer primary keys are implementation details and MUST be mapped to stable protocol identifiers at an interoperability boundary. Do not expose internal database identifiers as public protocol identifiers. The type-qualified UUIDv4 URN profile in [ADR 0024](../../decisions/0024-stable-protocol-identifiers.md) is proposed for review; it is not yet enforced by this draft schema package.
 2. A scan reference's `reference_url` is intentionally distributable through a QR code. It is not an authentication credential and MUST NOT authorise private reads or state-changing actions by itself.
 3. Amounts and quantities are decimal strings. Do not parse them into binary floating-point values for financial or quantity arithmetic.
 4. A resource origin or quantity with source `publisher_declared` remains a publisher declaration. A schema-valid object is not a verified real-world claim.
@@ -60,7 +60,7 @@ The provenance example validates the envelope shape and digest syntax; run the r
 
 The reference implementation on the repository's `main` branch supports opaque scan references, product and agricultural-batch resources, bilateral exchange lifecycle, event records, private evidence, and participant provenance export. These schemas define a protocol-facing representation. The existing HTTP routes and persistence models retain application-specific field names and numeric IDs where documented.
 
-Not every field in these protocol schemas is currently emitted by the Laravel API. A future adapter or API-contract milestone must map and test the protocol representation against the implementation rather than silently claiming wire-level conformance.
+Not every field in these protocol schemas is currently emitted by the Laravel API. A future adapter or API-contract milestone must map and test the protocol representation against the implementation rather than silently claiming wire-level conformance. Stable identifier issuance, participant-account mapping, backfill and compatibility policy must be accepted and implemented before the adapter exposes protocol IDs.
 
 ## Change process
 
