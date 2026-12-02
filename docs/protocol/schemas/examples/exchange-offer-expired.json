@@ -30,7 +30,7 @@
     "basis": "total_for_agreed_quantity"
   },
   "terms": "Collect from the agreed local market point.",
-  "issued_at": "2026-12-02T09:00:00Z",
-  "expires_at": "2026-12-04T09:00:00Z",
+  "issued_at": "2026-11-30T09:00:00Z",
+  "expires_at": "2026-12-01T09:00:00Z",
   "status": "expired"
 }
