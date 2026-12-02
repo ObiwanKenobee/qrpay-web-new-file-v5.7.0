@@ -139,3 +139,22 @@ jobs:
           QUEUE_CONNECTION: sync
           SESSION_DRIVER: array
         run: vendor/bin/phpunit tests/Feature/SanctumScan/SettlementConcurrencyTest.php
+
+  protocol-schemas:
+    name: Protocol JSON Schema conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned schema validator
+        run: npm install --global ajv-cli@5.0.0 ajv-formats@3.0.1
+
+      - name: Validate protocol schemas and negative fixtures
+        run: bash tools/validate-protocol-schemas.sh

@@ -904,7 +904,9 @@ Because the protocol is evolving, conformance is capability-based. An implementa
 
 The first Draft 2020-12 schema package is maintained in [`docs/protocol/schemas/`](schemas/README.md). It defines shared primitives and draft contracts for scan references, economic resources, exchange offers, exchange events, evidence records, and the current participant provenance manifest envelope.
 
-A validator MUST load the shared definitions and SHOULD enable format assertion for timestamps, dates, and URIs. Schema validation checks structural and lexical constraints only. It does not establish participant authority, evidence truth, payment settlement, or real-world outcome verification. The provenance manifest schema validates its envelope and top-level data shape; the offline provenance verifier remains responsible for digest and supported structural consistency checks.
+A validator MUST load the shared definitions and MUST enable format assertion for timestamps, dates, and URIs. The reference repository runs `tools/validate-protocol-schemas.sh` in GitHub Actions on every push and pull request. It compiles the six core object schemas, validates their positive fixtures, and confirms that representative invalid fixtures are rejected.
+
+Schema validation checks structural and lexical constraints only. It does not establish participant authority, evidence truth, payment settlement, or real-world outcome verification. The provenance manifest schema validates its envelope and top-level data shape; the offline provenance verifier remains responsible for digest and supported structural consistency checks.
 
 Protocol identifiers in these schemas are opaque strings. The current Laravel application's integer primary keys remain internal implementation details and must be mapped at an interoperability boundary.
 
@@ -931,13 +933,13 @@ The repository Feature Map currently records implemented slices for scan referen
 
 Some later hardening and evidence-binding milestones are shown as in progress in the repository's current planning documents. The exact current status MUST be taken from the latest merged Feature Map, Engineering Roadmap, test results, and accepted ADRs—not inferred from this high-level protocol description.
 
-The current reference implementation is not yet a complete externally certified implementation of every conformance class above. A formal conformance suite and machine-readable schemas remain future work.
+The current reference implementation is not a complete externally certified implementation of every conformance class above. The repository now has automated schema-fixture validation, but this is only the first conformance layer: it does not prove wire-level API compatibility, lifecycle correctness, actor authorisation, privacy enforcement, or interoperability with an independent implementation.
 
 ### 16.4 Conformance evidence
 
-A future conformance package SHOULD contain:
+The broader conformance programme SHOULD add:
 
-- schema validation tests;
+- schema compatibility/version regression tests and expanded valid/invalid fixtures;
 - reference resolution test vectors;
 - token expiry and revocation tests;
 - exchange state-transition matrix tests;

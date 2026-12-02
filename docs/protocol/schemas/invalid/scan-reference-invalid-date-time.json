@@ -1,0 +1,17 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "scan_reference",
+  "id": "scanref_rongai_2026_004",
+  "resource_id": "resource_shangi_batch_2026_004",
+  "reference_url": "https://scan.example.invalid/scan/opaque-reference-example-256-bit",
+  "status": "active",
+  "issued_at": "2026-13-45T25:61:00Z",
+  "expires_at": "2027-01-01T09:00:00Z",
+  "revoked_at": null,
+  "publisher": {
+    "id": "merchant_rongai_01",
+    "type": "merchant",
+    "display_name": "Rongai Produce Cooperative",
+    "handle": "rongai-produce"
+  }
+}
