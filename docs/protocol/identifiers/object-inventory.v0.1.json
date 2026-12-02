@@ -151,8 +151,7 @@
       ],
       "schema_pointers": [
         "evidence-record.schema.json#/properties/id",
-        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=evidence",
-        "evidence-record.schema.json#/properties/attestation_refs/items"
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=evidence"
       ],
       "backing_sources": [
         {
