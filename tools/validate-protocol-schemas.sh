@@ -31,15 +31,34 @@ for schema_name in "${schema_names[@]}"; do
         -d "${SCHEMA_DIR}/examples/${schema_name}.json"
 done
 
-echo "Checking that invalid protocol fixtures are rejected..."
-ajv test "${AJV_COMMON_ARGS[@]}" \
-    -s "${SCHEMA_DIR}/exchange-offer.schema.json" \
-    -d "${SCHEMA_DIR}/invalid/exchange-offer-missing-buyer.json" \
-    --invalid
+echo "Validating exchange-offer lifecycle state fixtures..."
+for state in accepted declined dispatched received cancelled expired; do
+    ajv validate "${AJV_COMMON_ARGS[@]}" \
+        -s "${SCHEMA_DIR}/exchange-offer.schema.json" \
+        -d "${SCHEMA_DIR}/examples/exchange-offer-${state}.json"
+done
 
-ajv test "${AJV_COMMON_ARGS[@]}" \
-    -s "${SCHEMA_DIR}/scan-reference.schema.json" \
-    -d "${SCHEMA_DIR}/invalid/scan-reference-invalid-date-time.json" \
-    --invalid
+echo "Checking that invalid protocol fixtures are rejected..."
+expect_invalid() {
+    local schema_name="$1"
+    local fixture_name="$2"
+
+    echo "Expecting rejection: ${fixture_name}"
+    ajv test "${AJV_COMMON_ARGS[@]}" \
+        -s "${SCHEMA_DIR}/${schema_name}.schema.json" \
+        -d "${SCHEMA_DIR}/invalid/${fixture_name}.json" \
+        --invalid
+}
+
+expect_invalid exchange-offer exchange-offer-missing-buyer
+expect_invalid scan-reference scan-reference-invalid-date-time
+expect_invalid exchange-offer exchange-offer-accepted-missing-accepted-at
+expect_invalid exchange-offer exchange-offer-declined-missing-declined-at
+expect_invalid exchange-offer exchange-offer-dispatched-missing-dispatched-at
+expect_invalid exchange-offer exchange-offer-received-missing-dispatched-at
+expect_invalid exchange-offer exchange-offer-cancelled-after-dispatch
+expect_invalid exchange-offer exchange-offer-expired-without-expiry
+expect_invalid exchange-offer exchange-offer-offered-with-accepted-at
+expect_invalid exchange-offer exchange-offer-declined-with-accepted-at
 
 echo "Protocol schema conformance checks passed."
