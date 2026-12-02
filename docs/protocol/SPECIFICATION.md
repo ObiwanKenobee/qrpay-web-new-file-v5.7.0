@@ -506,6 +506,21 @@ The exchange lifecycle MUST enforce actor and state preconditions:
 
 The current reference API allows merchant cancellation while the offer is awaiting buyer acceptance. Resource archival or unavailability may also prevent further acceptance. Additional cancellation and post-acceptance termination semantics require an explicit later decision.
 
+#### 7.2.1 Timestamp consistency in current-state projections
+
+A protocol exchange-offer projection MUST include a non-null timestamp for each successful lifecycle transition represented by its current state:
+
+- `accepted` requires `accepted_at`;
+- `declined` requires `declined_at`;
+- `dispatched` requires both `accepted_at` and `dispatched_at`;
+- `received` requires `accepted_at`, `dispatched_at`, and `received_at`;
+- `cancelled` requires `cancelled_at`;
+- `expired` requires a non-null `expires_at`.
+
+Timestamps for transitions that have not occurred MUST be omitted or represented as null. Under the current lifecycle, `cancelled` and `expired` are pre-acceptance outcomes; a projection in either state MUST NOT contain acceptance, dispatch, or receipt timestamps. A `declined` projection MUST NOT contain an acceptance timestamp. An `offered` projection MUST NOT contain a timestamp for a later lifecycle transition.
+
+These are snapshot consistency requirements, not proof that the event occurred or that the actor was authorised. The event record remains the source for actor attribution and history. Implementations MUST validate chronological ordering and state-transition authority in their lifecycle service; JSON Schema cannot establish that one arbitrary timestamp is earlier than another or that an expiry time is in the past.
+
 ### 7.3 Agreement snapshot
 
 On acceptance, the agreed resource and commercial terms MUST remain inspectable even if the publisher later edits the live resource record.
