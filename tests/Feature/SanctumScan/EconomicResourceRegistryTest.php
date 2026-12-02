@@ -95,7 +95,12 @@ class EconomicResourceRegistryTest extends TestCase
                 'occurred_on' => '2026-11-10',
                 'quantity' => 250,
                 'unit' => 'kg',
+                // These untrusted fields must never override server-derived provenance.
                 'merchant_id' => 999999,
+                'recorded_by_guard' => 'admin',
+                'recorded_by_id' => 999999,
+                'verification_status' => 'institutionally_verified',
+                'occurred_at' => '2026-11-10 12:00:00',
             ]);
 
         $response->assertCreated()
@@ -124,6 +129,17 @@ class EconomicResourceRegistryTest extends TestCase
         $this->assertSame('merchant_declared', $events[0]->verification_status);
         $this->assertSame('origin_declared', $events[1]->event_type);
         $this->assertSame('Rongai, Nakuru County', $events[1]->location_label);
+
+        // The harvest date is a resource declaration, not an event occurrence timestamp.
+        $this->assertSame('2026-11-10', $resource->occurred_on?->toDateString());
+
+        foreach ($events as $event) {
+            $this->assertSame('merchant_api', $event->recorded_by_guard);
+            $this->assertSame($merchant->getKey(), $event->recorded_by_id);
+            $this->assertSame('merchant_declared', $event->verification_status);
+            $this->assertNull($event->occurred_at);
+            $this->assertNotNull($event->created_at);
+        }
 
         $page = $this->get($scanUrl);
         $page->assertOk()
@@ -262,6 +278,17 @@ class EconomicResourceRegistryTest extends TestCase
 
         $this->get($scanUrl)->assertNotFound();
         $this->assertSame('archived', SanctumScanResource::findOrFail($resourceId)->status);
+
+        $archiveEvent = SanctumScanProvenanceEvent::query()
+            ->where('resource_id', $resourceId)
+            ->where('event_type', 'resource_archived')
+            ->firstOrFail();
+
+        $this->assertSame('merchant_api', $archiveEvent->recorded_by_guard);
+        $this->assertSame($merchant->getKey(), $archiveEvent->recorded_by_id);
+        $this->assertSame('merchant_declared', $archiveEvent->verification_status);
+        $this->assertNull($archiveEvent->occurred_at);
+        $this->assertNotNull($archiveEvent->created_at);
     }
 
     public function test_reference_code_must_be_unique_for_the_same_merchant_and_resource_type(): void
@@ -309,6 +336,48 @@ class EconomicResourceRegistryTest extends TestCase
             ->assertNotFound();
 
         $this->assertSame('published', $resource->fresh()->status);
+    }
+
+    public function test_provenance_events_are_ordered_by_record_time_then_id(): void
+    {
+        $merchant = $this->makeMerchant('timeline-farm', 'Timeline Farm');
+        $resource = SanctumScanResource::create([
+            'merchant_id' => $merchant->getKey(),
+            'resource_type' => 'product',
+            'display_name' => 'Timeline product',
+            'category' => 'Produce',
+            'status' => 'published',
+        ]);
+
+        $recordedAt = '2026-12-02 09:00:00';
+
+        SanctumScanProvenanceEvent::create([
+            'resource_id' => $resource->getKey(),
+            'event_type' => 'resource_archived',
+            'statement' => 'A later-recorded lifecycle event.',
+            'verification_status' => 'merchant_declared',
+            'recorded_by_guard' => 'merchant_api',
+            'recorded_by_id' => $merchant->getKey(),
+            'created_at' => $recordedAt,
+        ]);
+
+        SanctumScanProvenanceEvent::create([
+            'resource_id' => $resource->getKey(),
+            'event_type' => 'resource_registered',
+            'statement' => 'An earlier-recorded lifecycle event.',
+            'verification_status' => 'merchant_declared',
+            'recorded_by_guard' => 'merchant_api',
+            'recorded_by_id' => $merchant->getKey(),
+            'created_at' => $recordedAt,
+        ]);
+
+        $events = $resource->provenanceEvents;
+
+        $this->assertCount(2, $events);
+        $this->assertSame(
+            $events->pluck('id')->sort()->values()->all(),
+            $events->pluck('id')->values()->all()
+        );
     }
 
     public function test_unauthenticated_merchant_cannot_create_an_economic_resource(): void
