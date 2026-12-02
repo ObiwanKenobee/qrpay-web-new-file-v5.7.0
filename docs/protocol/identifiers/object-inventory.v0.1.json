@@ -21,8 +21,9 @@
         "docs/protocol/schemas/common.schema.json"
       ],
       "schema_pointers": [
-        "/$defs/participant/properties/id",
-        "/properties/actor/properties/participant_id"
+        "common.schema.json#/$defs/participant/properties/id",
+        "exchange-event.schema.json#/properties/actor/properties/participant_id",
+        "evidence-record.schema.json#/properties/submitter/properties/id"
       ],
       "backing_sources": [
         {
@@ -50,8 +51,7 @@
         "docs/protocol/schemas/scan-reference.schema.json"
       ],
       "schema_pointers": [
-        "/properties/id",
-        "/properties/resource_id"
+        "scan-reference.schema.json#/properties/id"
       ],
       "backing_sources": [
         {
@@ -72,8 +72,10 @@
         "docs/protocol/schemas/economic-resource.schema.json"
       ],
       "schema_pointers": [
-        "/properties/id",
-        "/properties/publisher/$defs/participant/properties/id"
+        "economic-resource.schema.json#/properties/id",
+        "scan-reference.schema.json#/properties/resource_id",
+        "exchange-offer.schema.json#/properties/resource_id",
+        "exchange-offer.schema.json#/properties/resource_snapshot/properties/id"
       ],
       "backing_sources": [
         {
@@ -96,11 +98,9 @@
         "docs/protocol/schemas/exchange-offer.schema.json"
       ],
       "schema_pointers": [
-        "/properties/id",
-        "/properties/resource_id",
-        "/properties/resource_snapshot/properties/id",
-        "/properties/merchant/$defs/participant/properties/id",
-        "/properties/buyer/$defs/participant/properties/id"
+        "exchange-offer.schema.json#/properties/id",
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=exchange",
+        "evidence-record.schema.json#/properties/subject/properties/id when subject.type=exchange"
       ],
       "backing_sources": [
         {
@@ -119,9 +119,7 @@
         "docs/protocol/schemas/exchange-event.schema.json"
       ],
       "schema_pointers": [
-        "/properties/id",
-        "/properties/subject/properties/id",
-        "/properties/actor/properties/participant_id"
+        "exchange-event.schema.json#/properties/id"
       ],
       "backing_sources": [
         {
@@ -152,10 +150,9 @@
         "docs/protocol/schemas/evidence-record.schema.json"
       ],
       "schema_pointers": [
-        "/properties/id",
-        "/properties/subject/properties/id",
-        "/properties/submitter/properties/id",
-        "/properties/attestation_refs/items"
+        "evidence-record.schema.json#/properties/id",
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=evidence",
+        "evidence-record.schema.json#/properties/attestation_refs/items"
       ],
       "backing_sources": [
         {
@@ -179,8 +176,8 @@
       "protocol_name": "Dispute",
       "schema_files": [],
       "schema_pointers": [
-        "exchange-event.subject.id when subject.type=dispute",
-        "evidence-record.subject.id when subject.type=dispute"
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=dispute",
+        "evidence-record.schema.json#/properties/subject/properties/id when subject.type=dispute"
       ],
       "backing_sources": [
         {
@@ -197,7 +194,7 @@
       "protocol_name": "Institutional attestation",
       "schema_files": [],
       "schema_pointers": [
-        "evidence-record.attestation_refs/items"
+        "evidence-record.schema.json#/properties/attestation_refs/items"
       ],
       "backing_sources": [
         {
