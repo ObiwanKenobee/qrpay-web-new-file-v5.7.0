@@ -1044,7 +1044,7 @@ The following questions remain open and should be handled through future ADRs or
 
 1. What is the canonical protocol identifier and URI scheme across independently hosted deployments?
 2. Which identifier format should represent participants, merchants, resources, offers, and evidence across systems?
-3. What is the canonical JSON Schema strategy and compatibility policy?
+3. How will the Draft 2020-12 schema package be governed, published, and tested for compatibility across independent implementations?
 4. Which timestamp fields are required for event time, recorded time, expiry, and trusted time?
 5. Which currency registry and decimal precision rules will be normative?
 6. Which unit vocabulary should be used for trade quantities and measurements?
