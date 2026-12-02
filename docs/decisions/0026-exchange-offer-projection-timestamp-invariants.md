@@ -20,10 +20,10 @@ The issue is limited to protocol representation consistency. It does not define 
 
 The following schema constraints are proposed:
 
-1. Each current state MUST carry a non-null timestamp for the transition that established that state.
+1. Each completed lifecycle transition state MUST carry its non-null transition timestamp.
 2. A state MUST NOT carry a non-null timestamp for a mutually exclusive or not-yet-reached transition.
 3. `dispatched` and `received` projections MUST retain the timestamps of their required predecessor transitions.
-4. `expired` projections MUST include a non-null `expires_at`.
+4. `expired` projections MUST include a non-null `expires_at` deadline. The actual expiry determination remains an event-history fact; `expires_at` is not an event-occurrence timestamp.
 5. `cancelled` and `expired` remain pre-acceptance outcomes under the current documented lifecycle. A post-acceptance cancellation requires a separate decision and a new lifecycle rule.
 6. A timestamp not applicable to a projection MAY be omitted or set to null.
 
