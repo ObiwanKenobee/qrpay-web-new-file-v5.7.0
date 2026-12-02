@@ -60,5 +60,9 @@ expect_invalid exchange-offer exchange-offer-cancelled-after-dispatch
 expect_invalid exchange-offer exchange-offer-expired-without-expiry
 expect_invalid exchange-offer exchange-offer-offered-with-accepted-at
 expect_invalid exchange-offer exchange-offer-declined-with-accepted-at
+expect_invalid exchange-offer exchange-offer-dispatched-missing-accepted-at
+expect_invalid exchange-offer exchange-offer-received-missing-received-at
+expect_invalid exchange-offer exchange-offer-cancelled-missing-cancelled-at
+expect_invalid exchange-offer exchange-offer-expired-after-acceptance
 
 echo "Protocol schema conformance checks passed."
