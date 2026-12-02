@@ -30,6 +30,24 @@ There are two distinct version values:
 
 Do not substitute one version for the other. The provenance manifest schema deliberately describes the currently implemented export envelope and its top-level object/array structure. Detailed nested provenance projections continue to be governed by the export API guide and offline verifier until their complete stable contract is published.
 
+## Exchange-offer lifecycle conformance
+
+The exchange-offer schema now checks state-specific timestamp presence and absence:
+
+| Current status | Required timestamps | Forbidden non-null timestamps |
+|---|---|---|
+| `offered` | None beyond `issued_at` | accepted, declined, dispatched, received, cancelled |
+| `accepted` | accepted | declined, dispatched, received, cancelled |
+| `declined` | declined | accepted, dispatched, received, cancelled |
+| `dispatched` | accepted, dispatched | declined, received, cancelled |
+| `received` | accepted, dispatched, received | declined, cancelled |
+| `cancelled` | cancelled | accepted, declined, dispatched, received |
+| `expired` | non-null `expires_at` | accepted, declined, dispatched, received, cancelled |
+
+A timestamp that is not applicable to the current state may be omitted or explicitly set to `null`. A timestamp required by the current state must be a valid date-time and non-null.
+
+These checks validate a current-state projection. They do not prove that the underlying action happened, that the actor was authorised, or that an expiry timestamp is in the past. Chronological ordering, actor authority and event-history integrity require separate semantic and runtime checks. An expired offer is not a payment status.
+
 ## Important mapping notes
 
 1. Protocol identifiers are opaque strings. Existing Laravel integer primary keys are implementation details and MUST be mapped to stable protocol identifiers at an interoperability boundary. Do not expose internal database identifiers as public protocol identifiers. The type-qualified UUIDv4 URN profile in [ADR 0024](../../decisions/0024-stable-protocol-identifiers.md) is proposed for review; it is not yet enforced by this draft schema package.
