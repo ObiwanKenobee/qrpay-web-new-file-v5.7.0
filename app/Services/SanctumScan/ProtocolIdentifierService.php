@@ -200,7 +200,10 @@ class ProtocolIdentifierService
      */
     private function subjectDefinition(string $subjectType): array
     {
-        $definition = config('protocol-identifiers.subjects.' . $subjectType);
+        $subjects = config('protocol-identifiers.subjects', []);
+        $definition = is_array($subjects) && array_key_exists($subjectType, $subjects)
+            ? $subjects[$subjectType]
+            : null;
 
         if (! is_array($definition)
             || ! isset($definition['object_type'], $definition['model'])
@@ -225,7 +228,9 @@ class ProtocolIdentifierService
      */
     private function assertSubject(Model $subject, array $definition): int
     {
-        if (! $subject instanceof $definition['model']) {
+        $expectedModel = $definition['model'];
+
+        if (! $subject instanceof $expectedModel) {
             throw new \InvalidArgumentException(
                 'The supplied model does not match the configured protocol identifier subject type.'
             );
