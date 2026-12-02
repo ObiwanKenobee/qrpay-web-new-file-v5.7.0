@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:common",
+  "title": "Sanctum Scan shared schema definitions",
+  "description": "Reusable primitives for the Sanctum Scan protocol schema pack v0.1.0.",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "description": "Stable opaque protocol identifier. It is not a database primary key or a secret."
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 date-time. Validators must enable format assertion."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 calendar date. Validators must enable format assertion."
+    },
+    "nonNegativeDecimal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+      "description": "Non-negative decimal string. Consumers must use decimal arithmetic, not binary floating point."
+    },
+    "currencyCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Three-letter uppercase currency code. This lexical rule does not establish membership in a currency registry."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Lowercase hexadecimal SHA-256 digest."
+    },
+    "claimSource": {
+      "type": "string",
+      "enum": [
+        "publisher_declared",
+        "participant_declared",
+        "platform_reviewed",
+        "independently_attested",
+        "provider_confirmed",
+        "outcome_verified",
+        "system_recorded"
+      ]
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "display_name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "individual",
+            "organisation",
+            "merchant",
+            "buyer",
+            "platform_operator",
+            "institutional_verifier",
+            "payment_provider"
+          ]
+        },
+        "display_name": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/displayName"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "source"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/nonNegativeDecimal"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "source": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/claimSource"
+        }
+      }
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency",
+        "basis"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/nonNegativeDecimal"
+        },
+        "currency": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/currencyCode"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "total_for_agreed_quantity"
+          ]
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*:[A-Za-z][A-Za-z0-9._-]*$"
+      },
+      "additionalProperties": true,
+      "description": "Optional namespaced extension values. Extension semantics must be documented by their publisher."
+    }
+  }
+}
