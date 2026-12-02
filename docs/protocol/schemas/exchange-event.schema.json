@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:exchange-event",
+  "title": "Sanctum Scan Exchange Event",
+  "description": "An attributed event in an exchange or related protocol object's history. Event records SHOULD be append-only. A declaration class is not proof of factual truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "subject",
+    "event_type",
+    "actor",
+    "claim_class",
+    "recorded_at"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "exchange_event"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "economic_resource",
+            "exchange",
+            "evidence",
+            "dispute"
+          ]
+        },
+        "id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        }
+      }
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "resource.created",
+        "resource.updated",
+        "resource.archived",
+        "exchange.offer_issued",
+        "exchange.accepted",
+        "exchange.declined",
+        "exchange.dispatched",
+        "exchange.received",
+        "exchange.cancelled",
+        "exchange.expired",
+        "payment.evidence_submitted",
+        "payment.evidence_resubmitted",
+        "settlement.payment_verified",
+        "settlement.payment_rejected",
+        "settlement.settled",
+        "dispute.opened",
+        "dispute.message_added",
+        "dispute.resolution_proposed",
+        "dispute.resolution_accepted",
+        "dispute.resolution_rejected",
+        "evidence.submitted",
+        "evidence.reviewed",
+        "verifier.attested",
+        "verifier.attestation_revised",
+        "verifier.appealed",
+        "verifier.reassessed"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_type"
+      ],
+      "properties": {
+        "actor_type": {
+          "type": "string",
+          "enum": [
+            "participant",
+            "platform_administrator",
+            "institutional_verifier",
+            "payment_provider",
+            "system"
+          ]
+        },
+        "participant_id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "buyer",
+            "merchant",
+            "reviewer",
+            "verifier",
+            "provider",
+            "system"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "actor_type": {
+                "const": "participant"
+              }
+            },
+            "required": [
+              "actor_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "participant_id",
+              "role"
+            ]
+          }
+        }
+      ]
+    },
+    "claim_class": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/claimSource"
+    },
+    "occurred_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recorded_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "data": {
+      "type": "object",
+      "description": "Event-specific, bounded data. Consumers must not infer semantics for unknown fields."
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}
