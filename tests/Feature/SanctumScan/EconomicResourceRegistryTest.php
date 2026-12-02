@@ -9,6 +9,8 @@ use App\Models\Merchants\Merchant;
 use App\Models\SanctumScanProvenanceEvent;
 use App\Models\SanctumScanReference;
 use App\Models\SanctumScanResource;
+use App\Services\SanctumScan\ResourceRegistrationManager;
+use App\Services\SanctumScan\ScanReferenceIssuer;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -318,6 +320,37 @@ class EconomicResourceRegistryTest extends TestCase
             'display_name' => 'No owner',
             'category' => 'Produce',
         ])->assertUnauthorized();
+    }
+
+
+    public function test_resource_registration_rolls_back_resource_and_events_when_scan_reference_issuance_fails(): void
+    {
+        $merchant = $this->makeMerchant('claim-rollback-owner', 'Claim Rollback Farm');
+
+        $issuer = \Mockery::mock(ScanReferenceIssuer::class);
+        $issuer->shouldReceive('issue')
+            ->once()
+            ->andThrow(new \RuntimeException('Simulated scan-reference issuance failure.'));
+
+        try {
+            app(ResourceRegistrationManager::class)->register($merchant, [
+                'resource_type' => 'agricultural_batch',
+                'display_name' => 'Atomic registration batch',
+                'category' => 'Produce',
+                'origin_label' => 'Rongai, Nakuru County',
+                'occurred_on' => '2026-11-20',
+                'quantity' => 250,
+                'unit' => 'kg',
+            ], null, $issuer);
+
+            $this->fail('The simulated scan-reference failure should abort registration.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Simulated scan-reference issuance failure.', $exception->getMessage());
+        }
+
+        $this->assertSame(0, SanctumScanResource::query()->count());
+        $this->assertSame(0, SanctumScanProvenanceEvent::query()->count());
+        $this->assertSame(0, SanctumScanReference::query()->count());
     }
 
     private function referenceFromUrl(string $url): string
