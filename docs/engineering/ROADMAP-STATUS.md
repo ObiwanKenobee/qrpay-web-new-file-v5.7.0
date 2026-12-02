@@ -7,6 +7,7 @@ The following items supersede the older statement above that the first GitHub ru
 - PRs [#68](../../pull/68) through [#74](../../pull/74) remain open and target `main`; no merge or test pass is implied by their existence.
 - PR #74's two ADR 0016 workflow runs, [46891899299](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891899299) and [46891961992](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891961992), each ended before runner allocation. Their G1/G2/G3/G7/G8, G4/G5 and protocol-schema jobs report `runner_id: 0`, an empty runner name and an empty `steps` array.
 - CodeQL run [46891961677](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891961677) has the same pre-allocation signature for both language jobs.
+- The M038 documentation PR also reproduced the incident in [run 46893862571](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893862571): all three workflow jobs ended with `runner_id: 0`, empty runner names and no executed steps.
 - The event logs therefore do not establish an application test failure or a passing verification gate. The owner-level Actions dispatch incident remains open in [issue #21](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/issues/21).
 - The local gate entry point remains `composer check`. It runs G1, G2, G7, G3 and G8; G4/G5 require the MySQL workflow environment; protocol schemas are checked with `bash tools/validate-protocol-schemas.sh`.
 
