@@ -23,6 +23,17 @@ RECORDER_CALL = re.compile(
 )
 LIFECYCLE_PREFIXES = ("offer_", "dispatch_", "receipt_")
 
+EXPECTED_PROTOCOL_EVENT_TYPES = {
+    "offer_issued": "exchange.offer_issued",
+    "offer_accepted": "exchange.accepted",
+    "offer_declined": "exchange.declined",
+    "dispatch_declared": "exchange.dispatched",
+    "receipt_confirmed": "exchange.received",
+    "offer_cancelled": "exchange.cancelled",
+    "offer_withdrawn": "exchange.cancelled",
+    "offer_expired": "exchange.expired",
+}
+
 EXPECTED_ACTOR_MAPPING = {
     ("merchant_api", "merchant_declared"): ("participant", "merchant", "participant_declared"),
     ("api", "buyer_declared"): ("participant", "buyer", "participant_declared"),
@@ -136,6 +147,9 @@ def validate() -> list[str]:
             errors.append(f"duplicate implementation event type: {internal_type}")
         mapped[internal_type] = entry
 
+        expected_protocol_type = EXPECTED_PROTOCOL_EVENT_TYPES.get(internal_type)
+        if entry.get("protocol_event_type") != expected_protocol_type:
+            errors.append(f"{internal_type}: protocol event mapping must be {expected_protocol_type!r}")
         if entry.get("protocol_event_type") not in event_types:
             errors.append(f"{internal_type}: protocol event type is not allowed by exchange-event.schema.json")
         if entry.get("protocol_actor_type") not in actor_types:
