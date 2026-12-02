@@ -923,7 +923,7 @@ Protocol identifiers in these schemas are opaque strings. The current Laravel ap
 
 An implementation SHOULD publish the classes it supports and the exact version or profile tested.
 
-### 16.2 Reference implementation status
+### 16.3 Reference implementation status
 
 The Laravel repository is the first reference implementation, not the definition of all possible implementations.
 
@@ -933,7 +933,7 @@ Some later hardening and evidence-binding milestones are shown as in progress in
 
 The current reference implementation is not yet a complete externally certified implementation of every conformance class above. A formal conformance suite and machine-readable schemas remain future work.
 
-### 16.3 Conformance evidence
+### 16.4 Conformance evidence
 
 A future conformance package SHOULD contain:
 
