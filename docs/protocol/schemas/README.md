@@ -1,0 +1,69 @@
+# Sanctum Scan JSON Schema Package
+
+**Package version:** 0.1.0  
+**JSON Schema dialect:** Draft 2020-12  
+**Status:** Draft for protocol review  
+**Canonical location:** `docs/protocol/schemas/`
+
+This package turns the protocol's initial logical objects into machine-readable validation contracts. It is a first interoperability milestone, not a claim that the current Laravel API already serialises every object exactly as shown.
+
+## Files
+
+| File | Contract |
+|---|---|
+| `common.schema.json` | Shared identifier, participant, quantity, amount, timestamp, digest and extension definitions |
+| `scan-reference.schema.json` | Publicly distributable QR resolver metadata |
+| `economic-resource.schema.json` | Product and agricultural-batch resource projection |
+| `exchange-offer.schema.json` | Bilateral exchange and agreement snapshot |
+| `exchange-event.schema.json` | Attributed event in a resource, exchange, evidence or dispute history |
+| `evidence-record.schema.json` | Immutable participant-submitted evidence metadata |
+| `provenance-manifest.schema.json` | Current participant provenance export envelope |
+
+Examples are in `examples/`. The examples are fixtures for shape validation; the provenance manifest example also has a digest computed over its `data` object using compact UTF-8 JSON with the key order shown.
+
+## Version boundaries
+
+There are two distinct version values:
+
+- The schema package and the core object `protocol_version` are `0.1.0`.
+- The existing provenance export envelope's `manifest.schema_version` is `1.0.0`.
+
+Do not substitute one version for the other. The provenance manifest schema deliberately describes the currently implemented export envelope and its top-level object/array structure. Detailed nested provenance projections continue to be governed by the export API guide and offline verifier until their complete stable contract is published.
+
+## Important mapping notes
+
+1. Protocol identifiers are opaque strings. Existing Laravel integer primary keys are implementation details and MUST be mapped to stable protocol identifiers at an interoperability boundary. Do not expose internal database identifiers as public protocol identifiers.
+2. A scan reference's `reference_url` is intentionally distributable through a QR code. It is not an authentication credential and MUST NOT authorise private reads or state-changing actions by itself.
+3. Amounts and quantities are decimal strings. Do not parse them into binary floating-point values for financial or quantity arithmetic.
+4. A resource origin or quantity with source `publisher_declared` remains a publisher declaration. A schema-valid object is not a verified real-world claim.
+5. An `exchange_offer` status describes the exchange workflow. It is separate from payment-evidence review and settlement-record state.
+6. An `evidence_record` describes a participant-submitted artifact. Platform reviews and institutional attestations are separate records and trust claims.
+7. The provenance manifest digest covers `data` only. A valid JSON Schema instance does not establish digest validity; consumers must run the provenance verifier or independently recompute the digest.
+8. No schema in this package authorises fund custody, payment execution, refunds, escrow, or provider settlement.
+
+## Validation
+
+Use a JSON Schema Draft 2020-12 validator and load `common.schema.json` so its URN-based shared definitions can be resolved. Validators SHOULD enable format assertion for `date`, `date-time`, and `uri`; format annotation alone is not sufficient to reject malformed values.
+
+Example using AJV CLI 5 and ajv-formats:
+
+```bash
+npx --yes ajv-cli@5 validate --spec=draft2020 \
+  -s docs/protocol/schemas/economic-resource.schema.json \
+  -r docs/protocol/schemas/common.schema.json \
+  -d docs/protocol/schemas/examples/economic-resource.json
+```
+
+Repeat for each schema and matching example. The provenance example validates the envelope shape and digest syntax; run the repository's offline provenance verifier for the digest and semantic consistency checks.
+
+## Current implementation coverage
+
+The reference implementation on the repository's `main` branch supports opaque scan references, product and agricultural-batch resources, bilateral exchange lifecycle, event records, private evidence, and participant provenance export. These schemas define a protocol-facing representation. The existing HTTP routes and persistence models retain application-specific field names and numeric IDs where documented.
+
+Not every field in these protocol schemas is currently emitted by the Laravel API. A future adapter or API-contract milestone must map and test the protocol representation against the implementation rather than silently claiming wire-level conformance.
+
+## Change process
+
+Changes to normative fields, enumerations, or lifecycle semantics require a reviewed pull request and an associated protocol decision where material. Breaking changes require a major schema-package version increment. Backwards-compatible optional additions may use a minor version. Clarifications that do not change validation semantics may use a patch version.
+
+Do not recycle identifiers or silently change the meaning of an existing field.
