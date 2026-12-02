@@ -320,6 +320,40 @@ class EconomicResourceRegistryTest extends TestCase
         ])->assertUnauthorized();
     }
 
+
+    public function test_resource_quantity_and_unit_must_be_submitted_together(): void
+    {
+        $merchant = $this->makeMerchant('quantity-pair-farm', 'Quantity Pair Farm');
+
+        $quantityWithoutUnit = $this->actingAs($merchant, 'merchant_api')
+            ->postJson('/merchant-api/merchant/sanctum/resources', [
+                'resource_type' => 'agricultural_batch',
+                'display_name' => 'Quantity without unit',
+                'category' => 'Produce',
+                'variety' => 'Shangi',
+                'quantity' => '250.0000',
+            ]);
+
+        $quantityWithoutUnit->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed');
+
+        $unitWithoutQuantity = $this->actingAs($merchant, 'merchant_api')
+            ->postJson('/merchant-api/merchant/sanctum/resources', [
+                'resource_type' => 'agricultural_batch',
+                'display_name' => 'Unit without quantity',
+                'category' => 'Produce',
+                'variety' => 'Shangi',
+                'unit' => 'kg',
+            ]);
+
+        $unitWithoutQuantity->assertUnprocessable()
+            ->assertJsonPath('error.code', 'validation_failed');
+
+        $this->assertSame(0, SanctumScanResource::query()->count());
+        $this->assertSame(0, SanctumScanProvenanceEvent::query()->count());
+        $this->assertSame(0, SanctumScanReference::query()->count());
+    }
+
     private function referenceFromUrl(string $url): string
     {
         $path = parse_url($url, PHP_URL_PATH);
