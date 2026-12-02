@@ -16,6 +16,18 @@ The larger ambition is to make economic activity more visible, trustworthy, incl
 
 > **We are not simply building another payment application. We are exploring the infrastructure that enables people and institutions to create, exchange, preserve and multiply value.**
 
+## Protocol documentation
+
+Sanctum Scan's protocol is documented separately from the Laravel reference implementation:
+
+- [Protocol Specification v0.1.0](docs/protocol/SPECIFICATION.md) — protocol objects, lifecycles, trust boundaries, interoperability and conformance.
+- [JSON Schema Package v0.1.0](docs/protocol/schemas/README.md) — machine-readable Draft 2020-12 schemas and example fixtures.
+- [Sanctum Scan Whitepaper](docs/whitepapers/Sanctum_Scan_Whitepaper_v0.1.md) — product thesis, architecture and research direction.
+
+These protocol contracts are drafts for technical review. Current API and implementation status remains documented in the API guides, Feature Map and Engineering Roadmap.
+
+---
+
 ## Local development
 
 To run Sanctum Scan locally with XAMPP MySQL and verify the homepage, follow the [XAMPP local development guide](docs/LOCAL_DEVELOPMENT_XAMPP.md). The launcher is deliberately non-destructive: it never migrates or seeds a database automatically.

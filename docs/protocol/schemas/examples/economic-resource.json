@@ -1,0 +1,30 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "economic_resource",
+  "id": "resource_shangi_batch_2026_004",
+  "resource_type": "agricultural_batch",
+  "display_name": "Shangi potato batch",
+  "description": "Freshly harvested potatoes prepared for local trade.",
+  "category": "potatoes",
+  "reference_code": "RNG-SHG-2026-004",
+  "variety": "Shangi",
+  "origin": {
+    "value": "Rongai, Nakuru County",
+    "source": "publisher_declared"
+  },
+  "occurred_on": "2026-11-28",
+  "quantity": {
+    "value": "250.0000",
+    "unit": "kg",
+    "source": "publisher_declared"
+  },
+  "publisher": {
+    "id": "merchant_rongai_01",
+    "type": "merchant",
+    "display_name": "Rongai Produce Cooperative",
+    "handle": "rongai-produce"
+  },
+  "status": "published",
+  "created_at": "2026-12-02T08:45:00Z",
+  "updated_at": "2026-12-02T08:45:00Z"
+}

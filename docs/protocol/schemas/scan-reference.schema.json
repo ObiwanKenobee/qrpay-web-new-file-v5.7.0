@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:scan-reference",
+  "title": "Sanctum Scan Reference",
+  "description": "Publicly distributable resolver metadata. reference_url contains the opaque URL used by the QR code; it is not an authorisation credential. Do not include stored token hashes or private data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "resource_id",
+    "reference_url",
+    "status",
+    "issued_at",
+    "expires_at",
+    "revoked_at",
+    "publisher"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "scan_reference"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "resource_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "reference_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Public HTTPS resolver URL containing the opaque reference."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "expired",
+        "revoked"
+      ]
+    },
+    "issued_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revoked_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "publisher": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/participant"
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}

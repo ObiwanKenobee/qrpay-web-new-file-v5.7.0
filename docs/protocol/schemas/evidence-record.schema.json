@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:evidence-record",
+  "title": "Sanctum Scan Evidence Record",
+  "description": "Immutable participant-submitted evidence metadata. This object does not contain file bytes or a public download URL and does not itself express a review decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "subject",
+    "evidence_type",
+    "submitter",
+    "source",
+    "submitted_at",
+    "artifact"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "evidence_record"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "exchange",
+            "dispute"
+          ]
+        },
+        "id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        }
+      }
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "proof_of_delivery",
+        "payment_receipt",
+        "quantity_record",
+        "quality_record",
+        "correspondence",
+        "other"
+      ]
+    },
+    "submitter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "buyer",
+            "merchant"
+          ]
+        }
+      }
+    },
+    "source": {
+      "const": "participant_declared"
+    },
+    "submitted_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "caption": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "file_name",
+        "media_type",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "file"
+        },
+        "file_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "media_type": {
+          "type": "string",
+          "enum": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png"
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760
+        },
+        "sha256": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/sha256"
+        }
+      }
+    },
+    "review_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+      },
+      "uniqueItems": true
+    },
+    "attestation_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+      },
+      "uniqueItems": true
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}

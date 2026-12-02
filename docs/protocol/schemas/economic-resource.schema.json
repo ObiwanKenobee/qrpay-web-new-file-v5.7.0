@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:economic-resource",
+  "title": "Sanctum Scan Economic Resource",
+  "description": "A publisher-owned economic resource. Origin and quantity claims carry an explicit source and must not be displayed as independently verified unless supported by a linked assessment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "resource_type",
+    "display_name",
+    "category",
+    "publisher",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "economic_resource"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "resource_type": {
+      "type": "string",
+      "enum": [
+        "product",
+        "agricultural_batch"
+      ]
+    },
+    "display_name": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/displayName"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "reference_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "variety": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "source"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/claimSource"
+        }
+      }
+    },
+    "occurred_on": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/date"
+    },
+    "quantity": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/quantity"
+    },
+    "publisher": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/participant"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "archived"
+      ]
+    },
+    "created_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "updated_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}

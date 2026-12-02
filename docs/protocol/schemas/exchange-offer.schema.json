@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:exchange-offer",
+  "title": "Sanctum Scan Exchange Offer",
+  "description": "A bilateral exchange projection. Exchange workflow state is separate from payment and financial settlement state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "resource_id",
+    "resource_snapshot",
+    "merchant",
+    "buyer",
+    "quantity",
+    "amount",
+    "issued_at",
+    "expires_at",
+    "status"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "exchange_offer"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "resource_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "resource_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "resource_type",
+        "display_name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "resource_type": {
+          "type": "string",
+          "enum": [
+            "product",
+            "agricultural_batch"
+          ]
+        },
+        "display_name": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/displayName"
+        },
+        "reference_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    },
+    "merchant": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/participant"
+    },
+    "buyer": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/participant"
+    },
+    "quantity": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/quantity"
+    },
+    "amount": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/amount"
+    },
+    "terms": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "issued_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "offered",
+        "accepted",
+        "declined",
+        "dispatched",
+        "received",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "accepted_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "declined_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dispatched_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "received_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cancelled_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}

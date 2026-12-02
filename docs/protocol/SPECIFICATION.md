@@ -200,7 +200,7 @@ The current reference implementation uses Laravel Passport for user and merchant
 
 ## 5. Core protocol objects
 
-This section describes the logical objects. It is not yet a complete database schema or final JSON Schema.
+This section describes the logical objects. A first machine-readable Draft 2020-12 schema package is now published at [docs/protocol/schemas](schemas/README.md), version 0.1.0. Those schemas are draft protocol-facing contracts; they are not a database schema, do not yet define every nested projection, and do not claim that the Laravel API emits every field exactly as written.
 
 ### 5.1 Common object requirements
 
@@ -900,7 +900,15 @@ The protocol does not require blockchain or distributed-ledger technology. A con
 
 Because the protocol is evolving, conformance is capability-based. An implementation MUST NOT claim full Sanctum Scan protocol conformance merely because it can generate or read a QR code.
 
-### 16.1 Proposed conformance classes
+### 16.1 Schema validation
+
+The first Draft 2020-12 schema package is maintained in [`docs/protocol/schemas/`](schemas/README.md). It defines shared primitives and draft contracts for scan references, economic resources, exchange offers, exchange events, evidence records, and the current participant provenance manifest envelope.
+
+A validator MUST load the shared definitions and SHOULD enable format assertion for timestamps, dates, and URIs. Schema validation checks structural and lexical constraints only. It does not establish participant authority, evidence truth, payment settlement, or real-world outcome verification. The provenance manifest schema validates its envelope and top-level data shape; the offline provenance verifier remains responsible for digest and supported structural consistency checks.
+
+Protocol identifiers in these schemas are opaque strings. The current Laravel application's integer primary keys remain internal implementation details and must be mapped at an interoperability boundary.
+
+### 16.2 Proposed conformance classes
 
 | Class | Capability | Minimum conformance concern |
 |---|---|---|
@@ -915,7 +923,7 @@ Because the protocol is evolving, conformance is capability-based. An implementa
 
 An implementation SHOULD publish the classes it supports and the exact version or profile tested.
 
-### 16.2 Reference implementation status
+### 16.3 Reference implementation status
 
 The Laravel repository is the first reference implementation, not the definition of all possible implementations.
 
@@ -925,7 +933,7 @@ Some later hardening and evidence-binding milestones are shown as in progress in
 
 The current reference implementation is not yet a complete externally certified implementation of every conformance class above. A formal conformance suite and machine-readable schemas remain future work.
 
-### 16.3 Conformance evidence
+### 16.4 Conformance evidence
 
 A future conformance package SHOULD contain:
 
@@ -985,7 +993,7 @@ The protocol should mature through evidence-backed stages.
 ### Stage 1 — Formal protocol contracts
 
 - Finalise this specification through review.
-- Publish JSON Schemas for core objects.
+- Publish and review JSON Schemas for core objects (draft package v0.1.0 exists; conformance and API mapping remain open).
 - Define canonical event and timestamp semantics.
 - Publish QR reference and resource schemas.
 - Define stable error codes and API versioning.
@@ -1036,7 +1044,7 @@ The following questions remain open and should be handled through future ADRs or
 
 1. What is the canonical protocol identifier and URI scheme across independently hosted deployments?
 2. Which identifier format should represent participants, merchants, resources, offers, and evidence across systems?
-3. What is the canonical JSON Schema strategy and compatibility policy?
+3. How will the Draft 2020-12 schema package be governed, published, and tested for compatibility across independent implementations?
 4. Which timestamp fields are required for event time, recorded time, expiry, and trusted time?
 5. Which currency registry and decimal precision rules will be normative?
 6. Which unit vocabulary should be used for trade quantities and measurements?
@@ -1062,6 +1070,10 @@ This specification is grounded in the current repository documents and is intend
 - [Architecture baseline](../../ARCHITECTURE.md)
 - [Feature Map](../../FEATURE_MAP.md)
 - [Engineering standards](../../ENGINEERING_STANDARDS.md)
+
+### Protocol schemas
+
+- [JSON Schema package v0.1.0](schemas/README.md)
 
 ### Current API guides
 

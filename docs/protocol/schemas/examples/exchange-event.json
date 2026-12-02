@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "exchange_event",
+  "id": "event_exchange_000041_001",
+  "subject": {
+    "type": "exchange",
+    "id": "exchange_2026_000041"
+  },
+  "event_type": "exchange.offer_issued",
+  "actor": {
+    "actor_type": "participant",
+    "participant_id": "merchant_rongai_01",
+    "role": "merchant"
+  },
+  "claim_class": "participant_declared",
+  "occurred_at": "2026-12-02T09:00:00Z",
+  "recorded_at": "2026-12-02T09:00:02Z",
+  "description": "Merchant issued an exchange offer to the named buyer.",
+  "data": {
+    "resource_id": "resource_shangi_batch_2026_004"
+  }
+}

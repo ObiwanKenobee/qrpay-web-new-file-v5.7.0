@@ -1,0 +1,22 @@
+{
+  "manifest": {
+    "format": "sanctum-scan-participant-provenance",
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-02T12:00:00Z",
+    "hash_algorithm": "SHA-256",
+    "hash_scope": "data",
+    "content_sha256": "c0b6cd49fe02763af96ce05c18968fc05bec393829c281ec911ed5b7101f2d38"
+  },
+  "data": {
+    "exchange": {
+      "id": "exchange_01",
+      "status": "received"
+    },
+    "dispute": {
+      "id": "dispute_01",
+      "state": "open"
+    },
+    "evidence": [],
+    "events": []
+  }
+}
