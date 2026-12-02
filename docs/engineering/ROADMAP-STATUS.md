@@ -2,7 +2,7 @@
 
 ## 2026-12-02 — M042 protocol identifier registry foundation
 
-**M042 — Protocol Identifier Registry Foundation** is implemented on a feature branch stacked after M041 / PR #79 and submitted for review.
+**M042 — Protocol Identifier Registry Foundation** is implemented on [PR #80](../../pull/80), stacked after [M041 / PR #79](../../pull/79), and awaiting review.
 
 - Added the global `sanctum_scan_protocol_identifiers` registry migration with globally unique protocol IDs and unique stable-subject mappings.
 - Added strict type-qualified lowercase UUIDv4 URN validation for all nine proposed object types.
