@@ -21,6 +21,8 @@ PR #74 (`fix/m037-provenance-event-integrity`) generated the following runs on 2
 
 The jobs terminated within approximately one to two seconds of creation and did not execute checkout, dependency installation, PHP, PHPUnit, MySQL or schema validation steps. This is a pre-runner dispatch failure. It does **not** establish that application code or tests failed.
 
+The documentation-only M038 PR itself reproduced the incident. Run [46893862571](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893862571) on PR #75 ended with the same signature on all three jobs: G1/G2/G3/G7/G8 job 143504889982, G4/G5 job 143504890186, and protocol schema job 143504889599 each report `runner_id: 0`, an empty runner name and `steps: []`. This second PR's CI failure is therefore also a dispatch failure, not a result of the documentation changes.
+
 The same signature is already documented across multiple runner labels and across two repositories in [issue #21](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/issues/21). The evidence suggests a broader account-level restriction or GitHub runner dispatch fault, but does not determine which one is responsible.
 
 ## Recovery procedure
