@@ -354,7 +354,7 @@ class EconomicResourceRegistryTest extends TestCase
         SanctumScanProvenanceEvent::create([
             'resource_id' => $resource->getKey(),
             'event_type' => 'resource_archived',
-            'statement' => 'A later-recorded lifecycle event.',
+            'statement' => 'First event sharing the same record timestamp.',
             'verification_status' => 'merchant_declared',
             'recorded_by_guard' => 'merchant_api',
             'recorded_by_id' => $merchant->getKey(),
@@ -364,7 +364,7 @@ class EconomicResourceRegistryTest extends TestCase
         SanctumScanProvenanceEvent::create([
             'resource_id' => $resource->getKey(),
             'event_type' => 'resource_registered',
-            'statement' => 'An earlier-recorded lifecycle event.',
+            'statement' => 'Second event sharing the same record timestamp.',
             'verification_status' => 'merchant_declared',
             'recorded_by_guard' => 'merchant_api',
             'recorded_by_id' => $merchant->getKey(),
