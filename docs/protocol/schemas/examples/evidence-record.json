@@ -1,0 +1,24 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "evidence_record",
+  "id": "evidence_exchange_000041_001",
+  "subject": {
+    "type": "dispute",
+    "id": "dispute_exchange_000041"
+  },
+  "evidence_type": "proof_of_delivery",
+  "submitter": {
+    "id": "buyer_nakuru_02",
+    "role": "buyer"
+  },
+  "source": "participant_declared",
+  "submitted_at": "2026-12-02T11:00:00Z",
+  "caption": "Buyer-submitted delivery document for review.",
+  "artifact": {
+    "kind": "file",
+    "file_name": "delivery-note.pdf",
+    "media_type": "application/pdf",
+    "size_bytes": 184320,
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  }
+}
