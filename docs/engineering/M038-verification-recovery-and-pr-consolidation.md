@@ -179,3 +179,13 @@ References: [Getting help from GitHub Support about Actions](https://docs.github
 
 This integration can read repository/PR/run metadata and retry jobs, but it does not expose the owner account's Actions enablement or billing controls and cannot submit an authenticated GitHub Support request. No account setting has been changed.
 
+
+### Latest reproduction on the M038 commit
+
+The latest M038 commit (`67a2a65b808cb1901fe6338a8d0c8546d8a800bd`) triggered fresh runs on 2026-12-02. All three completed immediately with `conclusion: startup_failure`, `run_attempt: 1`, and an empty Actions jobs collection:
+
+- [46905959940](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905959940) — Verification gates (ADR 0016)
+- [46905957356](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905957356) — Sanctum Scan CI
+- [46905954139](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905954139) — CodeQL Advanced
+
+The workflow API returned no jobs for these runs, so there are no job steps, runner IDs or application logs to inspect. This does not constitute an application test result.
