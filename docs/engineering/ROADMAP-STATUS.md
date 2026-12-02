@@ -15,6 +15,7 @@ The following items supersede the older statement above that the first GitHub ru
 - GitHub Status reported Actions operational and no incident on 2026-12-02. This does not rule out an account-scoped problem.
 - GitHub documents a separate account/repository disabled state for Actions that cannot be restored by changing normal repository settings; GitHub Support must review that state.
 - Run #75 re-run attempts were accepted by the API but the queried original runs remained at `startup_failure` attempt 1; logs remain unavailable (`BlobNotFound`).
+- The latest M038 commit itself generated three additional immediate `startup_failure` runs with an empty job collection: [46905959940](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905959940) (ADR 0016), [46905957356](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905957356) (Laravel), and [46905954139](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905954139) (CodeQL).
 
 
 **Current release rule:** keep all seven PRs unmerged until they have received review, merge conflicts have been resolved against the updated base, and required verification has actually executed. A runner dispatch failure is neither a test result nor an exception to the merge gate.
