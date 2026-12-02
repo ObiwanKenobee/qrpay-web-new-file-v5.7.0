@@ -216,6 +216,8 @@ A protocol object SHOULD have:
 
 Identifiers MUST NOT be treated as secrets unless the object is explicitly designed as a bearer capability. Sensitive authority MUST be enforced by authentication and authorisation, not obscurity alone.
 
+A type-qualified UUIDv4 URN profile is proposed for protocol object identifiers in [ADR 0024](../decisions/0024-stable-protocol-identifiers.md). That ADR is proposed, not accepted; the current schema package therefore retains its broader identifier pattern until the profile is reviewed and a compatibility change is approved.
+
 ### 5.2 Participant
 
 A participant is an individual or organisation that can be represented in the system and may take part in an exchange.
@@ -908,7 +910,7 @@ A validator MUST load the shared definitions and MUST enable format assertion fo
 
 Schema validation checks structural and lexical constraints only. It does not establish participant authority, evidence truth, payment settlement, or real-world outcome verification. The provenance manifest schema validates its envelope and top-level data shape; the offline provenance verifier remains responsible for digest and supported structural consistency checks.
 
-Protocol identifiers in these schemas are opaque strings. The current Laravel application's integer primary keys remain internal implementation details and must be mapped at an interoperability boundary.
+Protocol identifiers in these schemas are opaque strings. The current Laravel application's integer primary keys remain internal implementation details and must be mapped at an interoperability boundary. A type-qualified UUIDv4 URN profile is proposed in [ADR 0024](../decisions/0024-stable-protocol-identifiers.md); it is not yet normative.
 
 ### 16.2 Proposed conformance classes
 
@@ -995,7 +997,8 @@ The protocol should mature through evidence-backed stages.
 ### Stage 1 — Formal protocol contracts
 
 - Finalise this specification through review.
-- Publish and review JSON Schemas for core objects (draft package v0.1.0 exists; conformance and API mapping remain open).
+- Review the proposed stable identifier profile in ADR 0024 and approve its migration/compatibility policy before implementing an adapter.
+- Publish and review JSON Schemas for core objects (draft package v0.1.0 exists; schema conformance and API mapping remain open).
 - Define canonical event and timestamp semantics.
 - Publish QR reference and resource schemas.
 - Define stable error codes and API versioning.
@@ -1044,8 +1047,8 @@ Progression between stages SHOULD be based on demonstrated capability, not calen
 
 The following questions remain open and should be handled through future ADRs or protocol revisions:
 
-1. What is the canonical protocol identifier and URI scheme across independently hosted deployments?
-2. Which identifier format should represent participants, merchants, resources, offers, and evidence across systems?
+1. Should the type-qualified UUIDv4 URN profile proposed in [ADR 0024](../decisions/0024-stable-protocol-identifiers.md) become the canonical identifier format across independently hosted deployments?
+2. How should participant identity links and external subject aliases be represented without merging distinct application accounts or disclosing personal data?
 3. How will the Draft 2020-12 schema package be governed, published, and tested for compatibility across independent implementations?
 4. Which timestamp fields are required for event time, recorded time, expiry, and trusted time?
 5. Which currency registry and decimal precision rules will be normative?
@@ -1101,6 +1104,7 @@ This specification is grounded in the current repository documents and is intend
 - [Evidence-version-bound settlement decisions — ADR 0019](../decisions/0019-evidence-version-bound-settlement-decisions.md)
 - [Participant-scoped provenance export — ADR 0020](../decisions/0020-participant-scoped-provenance-export.md)
 - [Offline provenance verification — ADR 0021](../decisions/0021-offline-provenance-manifest-verification.md)
+- [Stable opaque protocol identifiers — ADR 0024 (proposed)](../decisions/0024-stable-protocol-identifiers.md)
 
 ### Standards and legal considerations
 
