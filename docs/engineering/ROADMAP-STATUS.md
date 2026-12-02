@@ -11,6 +11,12 @@ The following items supersede the older statement above that the first GitHub ru
 - The event logs therefore do not establish an application test failure or a passing verification gate. The owner-level Actions dispatch incident remains open in [issue #21](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/issues/21).
 - The local gate entry point remains `composer check`. It runs G1, G2, G7, G3 and G8; G4/G5 require the MySQL workflow environment; protocol schemas are checked with `bash tools/validate-protocol-schemas.sh`.
 
+- The repository is public and personally owned. GitHub documents standard hosted runner use as free for public repositories; an exhausted private-repository minute quota is therefore not the leading explanation.
+- GitHub Status reported Actions operational and no incident on 2026-12-02. This does not rule out an account-scoped problem.
+- GitHub documents a separate account/repository disabled state for Actions that cannot be restored by changing normal repository settings; GitHub Support must review that state.
+- Run #75 re-run attempts were accepted by the API but the queried original runs remained at `startup_failure` attempt 1; logs remain unavailable (`BlobNotFound`).
+
+
 **Current release rule:** keep all seven PRs unmerged until they have received review, merge conflicts have been resolved against the updated base, and required verification has actually executed. A runner dispatch failure is neither a test result nor an exception to the merge gate.
 
 See [M038 — Verification Recovery and PR Consolidation](M038-verification-recovery-and-pr-consolidation.md) for the recovery checklist and dependency-aware review order.
