@@ -42,6 +42,7 @@ class SanctumScanResource extends Model
     public function provenanceEvents(): HasMany
     {
         return $this->hasMany(SanctumScanProvenanceEvent::class, 'resource_id')
-            ->orderBy('created_at');
+            ->orderBy('created_at')
+            ->orderBy('id');
     }
 }
