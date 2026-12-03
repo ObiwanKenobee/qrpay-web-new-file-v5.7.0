@@ -1,5 +1,20 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-02 — M040 reference event mapping
+
+**M040 — Laravel Exchange Lifecycle Event Mapping** is under review on the M040 feature branch.
+
+- Eight Laravel lifecycle event names map to seven canonical protocol event types.
+- Merchant and buyer declarations map to `participant_declared`; system records remain `system_recorded`.
+- Internal actor guards map to protocol actor roles without exposing raw guard names.
+- Occurrence time remains distinct from platform record time.
+- Proposed ADR 0027 records the mapping and identifier boundary.
+- A standard-library Python validator checks the mapping against protocol schemas and scans PHP source for lifecycle recorder drift.
+
+The mapping is not a serializer. It creates no stable protocol IDs and changes no API responses. ADR 0024 remains the prerequisite for durable ID resolution. The mapping validator and AJV suite have not been executed in this work session; no verification pass is claimed.
+
+---
+
 ## 2026-12-02 — M039 protocol iteration
 
 **M039 — Exchange Lifecycle Conformance** is under review in [PR #77](../../pull/77), stacked on [PR #70](../../pull/70) so ADR 0026 follows the proposed ADR 0025 in sequence.

@@ -65,4 +65,7 @@ expect_invalid exchange-offer exchange-offer-received-missing-received-at
 expect_invalid exchange-offer exchange-offer-cancelled-missing-cancelled-at
 expect_invalid exchange-offer exchange-offer-expired-after-acceptance
 
+echo "Validating Laravel exchange lifecycle event mapping..."
+python3 "${ROOT_DIR}/tools/validate-exchange-lifecycle-event-map.py"
+
 echo "Protocol schema conformance checks passed."

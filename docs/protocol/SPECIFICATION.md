@@ -542,6 +542,30 @@ Offer, acceptance, decline, dispatch, receipt, cancellation, expiry, payment-evi
 
 A dispatch event means that the merchant declared dispatch or availability. A receipt event means that the buyer declared receipt. Neither event, by itself, represents an independent logistics observation.
 
+### 7.5 Reference implementation event mapping
+
+The Laravel reference implementation uses internal event names, actor guards, and verification labels that are intentionally different from protocol vocabulary. The proposed mapping is published in [`docs/protocol/mappings/laravel-exchange-lifecycle.v0.1.json`](mappings/laravel-exchange-lifecycle.v0.1.json).
+
+The current lifecycle mapping is:
+
+| Laravel event | Protocol event | Implementation actor | Protocol actor | Protocol claim class |
+|---|---|---|---|---|
+| `offer_issued` | `exchange.offer_issued` | `merchant_api` | participant / merchant | `participant_declared` |
+| `offer_accepted` | `exchange.accepted` | `api` | participant / buyer | `participant_declared` |
+| `offer_declined` | `exchange.declined` | `api` | participant / buyer | `participant_declared` |
+| `dispatch_declared` | `exchange.dispatched` | `merchant_api` | participant / merchant | `participant_declared` |
+| `receipt_confirmed` | `exchange.received` | `api` | participant / buyer | `participant_declared` |
+| `offer_cancelled` | `exchange.cancelled` | `merchant_api` | participant / merchant | `participant_declared` |
+| `offer_withdrawn` | `exchange.cancelled` | `system` | system | `system_recorded` |
+| `offer_expired` | `exchange.expired` | `system` | system | `system_recorded` |
+
+The two cancellation causes remain distinguishable through actor attribution and their original descriptions; a system withdrawal MUST NOT be rewritten as a merchant cancellation.
+
+The projection maps the event row's nullable `occurred_at` to protocol `occurred_at` and platform `created_at` to protocol `recorded_at`. An implementation MUST NOT substitute the record time for an unknown occurrence time. Internal `merchant_declared` and `buyer_declared` both map to `participant_declared`; `system_recorded` remains `system_recorded`.
+
+This is a proposed reference mapping, not a serializer or permission to expose event data. It covers no payment, settlement, dispute, evidence, or verifier event family. Event, exchange, and participant IDs require durable protocol mappings under ADR 0024; serializers MUST fail closed when those mappings are missing and MUST NOT expose local integer IDs.
+
+
 ---
 
 ## 8. Payment evidence and settlement boundaries
