@@ -1,5 +1,21 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-02 — M042 protocol identifier registry foundation
+
+**M042 — Protocol Identifier Registry Foundation** is implemented on [PR #80](../../pull/80), stacked after [M041 / PR #79](../../pull/79), and awaiting review.
+
+- Added the global `sanctum_scan_protocol_identifiers` registry migration with globally unique protocol IDs and unique stable-subject mappings.
+- Added strict type-qualified lowercase UUIDv4 URN validation for all nine proposed object types.
+- Added twelve allowlisted Laravel subject codes across participant, scan-reference, resource, exchange, event, evidence, dispute, attestation and verifier-institution models.
+- Added transaction-bound, idempotent allocation, fail-closed resolution, bounded collision retry and one-way retirement.
+- Added a default-off feature gate. No automatic creation hooks, backfill, serialization, endpoint exposure or schema tightening is included.
+
+ADR 0024 remains **Proposed**. The focused test suite has been authored but not executed; the migration has not been run. GitHub Actions remains unavailable, and no automated verification pass is claimed. Protocol version remains draft `0.1.0`.
+
+See [M042 engineering record](M042-protocol-identifier-registry-foundation.md).
+
+---
+
 ## 2026-12-02 — M041 stable protocol identifier readiness
 
 **M041 — Stable Protocol Identifier Implementation Readiness** is under review on the M041 feature branch, stacked after M040 / PR #78.
