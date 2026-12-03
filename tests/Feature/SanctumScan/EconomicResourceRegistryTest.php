@@ -146,7 +146,14 @@ class EconomicResourceRegistryTest extends TestCase
             ->assertJsonPath('data.resource.details.origin', 'Rongai, Nakuru County')
             ->assertJsonPath('data.resource.details.quantity', '250.0000')
             ->assertJsonPath('data.resource.details.unit', 'kg')
-            ->assertJsonPath('data.resource.provenance.status', 'merchant_declared');
+            ->assertJsonPath('data.resource.provenance.status', 'merchant_declared')
+            ->assertJsonMissingPath('data.resource.id')
+            ->assertJsonMissingPath('data.resource.resource_id')
+            ->assertJsonMissingPath('data.resource.merchant_id')
+            ->assertJsonMissingPath('data.resource.reference_hash');
+
+        $this->assertStringNotContainsString($this->referenceFromUrl($scanUrl), $api->getContent());
+        $this->assertStringNotContainsString($reference->reference_hash, $api->getContent());
         $this->assertSame(hash('sha256', $this->referenceFromUrl($scanUrl)), $reference->reference_hash);
     }
 
