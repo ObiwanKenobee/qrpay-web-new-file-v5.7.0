@@ -81,8 +81,8 @@ Example request:
 | `variety` | Required for agricultural batches | Crop or product variety |
 | `origin_label` | Optional | Merchant-declared origin label |
 | `occurred_on` | Optional | Harvest or production date; cannot be in the future |
-| `quantity` | Optional | Merchant-private quantity |
-| `unit` | Optional | Merchant-private unit |
+| `quantity` | Optional | Publicly displayed as a declared quantity when paired with a unit |
+| `unit` | Optional | Public unit label; displayed with quantity when both are supplied |
 | `expires_in_days` | Optional | Scan reference lifetime, 1–365 days; omitted means no expiry |
 
 The create response includes:
@@ -116,7 +116,12 @@ The first registry records:
 
 A merchant declaration is not an independent verification. The public page states that origin, ownership, quality, certification and delivery are not independently proven by this record.
 
-Quantity and unit are stored for the merchant's own records but are not included in public scan responses.
+When both `quantity` and `unit` are supplied, they are included in the public scan projection:
+- The human-readable scan page labels the value **Declared quantity**.
+- The machine-readable response exposes `data.resource.details.quantity` and `data.resource.details.unit`.
+- The resource provenance status is `merchant_declared`; the quantity is a publisher statement, not an independently measured or verified amount.
+
+These fields are therefore **public publication fields**, not private inventory fields. Merchants must not place confidential stock levels, reserves, or internal operational quantities in them. A future private inventory capability requires a separate access-controlled data model and must not reuse this public projection.
 
 ## Security boundaries
 
