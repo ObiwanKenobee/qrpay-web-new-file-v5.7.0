@@ -1,5 +1,19 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-02 — M041 stable protocol identifier readiness
+
+**M041 — Stable Protocol Identifier Implementation Readiness** is under review on the M041 feature branch, stacked after M040 / PR #78.
+
+- Inventory maps all nine ADR 0024 object-type segments to current schemas and Laravel backing models/tables.
+- Audit identifies multi-table participant and evidence objects, three missing object schemas, unresolved `review_refs`, and the `economic_resource` → `resource` subject alias.
+- A central protocol identifier registry is recommended for global uniqueness across backing tables; this remains a design recommendation, not an approved storage decision.
+- The scan token and its SHA-256 hash are explicitly separate from the scan-reference protocol ID.
+- A standard-library audit command checks ADR/inventory agreement, model and migration paths, and the current schema/example readiness state.
+
+ADR 0024 remains **Proposed**. No ID is issued, no database migration is added, and the broad schema identifier pattern remains unchanged. The audit script has not been executed against a local checkout; no automated pass is claimed.
+
+---
+
 ## 2026-12-02 — M040 reference event mapping
 
 **M040 — Laravel Exchange Lifecycle Event Mapping** is under review on the M040 feature branch.
