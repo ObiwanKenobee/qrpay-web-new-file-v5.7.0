@@ -19,10 +19,12 @@ implemented decisions are now registered as ADRs 0020–0022 below.
 
 ## Numbering
 
-The next available number after ADR 0024 is **0025**. ADR 0014 remains
-intentionally unassigned; the old provenance-hardening filename is retained
-only as a compatibility pointer. The provenance decisions use new identifiers
-0020–0022 rather than reusing 0012–0014. Numbers are never recycled.
+ADR 0025 (claim-level provenance) and ADR 0026 (exchange-offer
+projection timestamp invariants) are proposed in the current review queue.
+ADR 0014 remains intentionally unassigned; the old provenance-hardening
+filename is retained only as a compatibility pointer. The provenance
+decisions use new identifiers 0020–0022 rather than reusing 0012–0014.
+Numbers are never recycled.
 
 ## Index
 
@@ -53,6 +55,7 @@ only as a compatibility pointer. The provenance decisions use new identifiers
 | 0023 | Atlas Care domain boundary and human-dignity guardrails | Atlas Care / Sanctum Scan | `docs/decisions/0023-atlas-care-domain-boundary.md` |
 | 0024 | Stable opaque protocol identifiers | Sanctum Scan | `docs/decisions/0024-stable-protocol-identifiers.md` |
 | 0025 | Claim-level provenance and evidence binding | Sanctum Scan | `docs/decisions/0025-claim-level-provenance-and-evidence-binding.md` |
+| 0026 | Exchange offer projection timestamp invariants | Sanctum Scan | `docs/decisions/0026-exchange-offer-projection-timestamp-invariants.md` |
 
 The **Status** of each record is authoritative in the record itself (Proposed,
 Accepted, Implemented, Superseded, or Rejected). This index does not duplicate

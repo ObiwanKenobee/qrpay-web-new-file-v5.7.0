@@ -1,5 +1,19 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-02 — M039 protocol iteration
+
+**M039 — Exchange Lifecycle Conformance** is under review in [PR #77](../../pull/77), stacked on [PR #70](../../pull/70) so ADR 0026 follows the proposed ADR 0025 in sequence.
+
+- Draft exchange-offer schemas now express state/timestamp consistency for `offered`, `accepted`, `declined`, `dispatched`, `received`, `cancelled`, and `expired`.
+- Six additional positive snapshots and twelve additional negative fixtures are included in the AJV conformance script.
+- ADR 0026 is **Proposed**, not accepted.
+- Protocol/schema version remains draft `0.1.0`; no `0.2.0` release or tag is declared.
+- GitHub Actions is disabled or failing before workflow execution. AJV and application tests have not been run successfully for M039. Source inspection is not a conformance pass.
+
+M039 has no Laravel runtime, database, API response, payment or settlement changes. The next release candidate remains gated on ADR review, successful local schema validation, and a working independent CI run when available.
+
+---
+
 **Date:** 2026-11-17
 **Branch:** `main` with M020 in progress on PR #25, M021 in progress on `sanctum-scan/m021-canonical-provenance-adrs`, and M022 in progress on `sanctum-scan/m022-genuine-settlement-concurrency`
 **Method:** roadmap phases from [`README.md`](../README.md#13-development-roadmap) mapped to repository evidence per ADR 0017. A capability is only **Verified** when an executed test or command proves it; roadmap checkboxes are not evidence.

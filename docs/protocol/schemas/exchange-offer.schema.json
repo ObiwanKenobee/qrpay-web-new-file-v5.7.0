@@ -160,5 +160,248 @@
     "extensions": {
       "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "offered"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "accepted_at": {
+            "type": "null"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "dispatched_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "accepted_at"
+        ],
+        "properties": {
+          "accepted_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "dispatched_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "declined"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "declined_at"
+        ],
+        "properties": {
+          "declined_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "accepted_at": {
+            "type": "null"
+          },
+          "dispatched_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "dispatched"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "accepted_at",
+          "dispatched_at"
+        ],
+        "properties": {
+          "accepted_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "dispatched_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "received"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "accepted_at",
+          "dispatched_at",
+          "received_at"
+        ],
+        "properties": {
+          "accepted_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "dispatched_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "received_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "cancelled"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "cancelled_at"
+        ],
+        "properties": {
+          "cancelled_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          },
+          "accepted_at": {
+            "type": "null"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "dispatched_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "expired"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "expires_at"
+        ],
+        "properties": {
+          "accepted_at": {
+            "type": "null"
+          },
+          "declined_at": {
+            "type": "null"
+          },
+          "dispatched_at": {
+            "type": "null"
+          },
+          "received_at": {
+            "type": "null"
+          },
+          "cancelled_at": {
+            "type": "null"
+          },
+          "expires_at": {
+            "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+          }
+        }
+      }
+    }
+  ]
 }
