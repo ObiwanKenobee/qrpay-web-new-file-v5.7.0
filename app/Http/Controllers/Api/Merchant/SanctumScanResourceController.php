@@ -63,8 +63,8 @@ class SanctumScanResourceController extends Controller
             'variety' => 'nullable|string|max:100|required_if:resource_type,agricultural_batch',
             'origin_label' => 'nullable|string|max:160',
             'occurred_on' => 'nullable|date|before_or_equal:today',
-            'quantity' => 'nullable|numeric|min:0|max:999999999999.9999',
-            'unit' => 'nullable|string|max:24',
+            'quantity' => 'nullable|numeric|min:0|max:999999999999.9999|required_with:unit',
+            'unit' => 'nullable|string|max:24|required_with:quantity',
             'expires_in_days' => 'nullable|integer|min:1|max:365',
         ]);
 
