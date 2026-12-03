@@ -10,6 +10,7 @@ use App\Models\SanctumScanProvenanceEvent;
 use App\Models\SanctumScanReference;
 use App\Models\SanctumScanResource;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -325,6 +326,108 @@ class EconomicResourceRegistryTest extends TestCase
             'display_name' => 'No owner',
             'category' => 'Produce',
         ])->assertUnauthorized();
+    }
+
+
+    public function test_resource_claim_readiness_audit_is_read_only_and_reports_legacy_gaps(): void
+    {
+        $merchant = $this->makeMerchant('claim-audit-owner', 'Claim Audit Farm');
+
+        $complete = SanctumScanResource::create([
+            'merchant_id' => $merchant->getKey(),
+            'resource_type' => 'agricultural_batch',
+            'display_name' => 'Audited batch',
+            'category' => 'Produce',
+            'origin_label' => 'Rongai, Nakuru County',
+            'occurred_on' => '2026-11-20',
+            'quantity' => 250,
+            'unit' => 'kg',
+            'status' => 'published',
+        ]);
+
+        SanctumScanProvenanceEvent::create([
+            'resource_id' => $complete->getKey(),
+            'event_type' => 'resource_registered',
+            'statement' => 'The resource was registered.',
+            'verification_status' => 'merchant_declared',
+            'recorded_by_guard' => 'merchant_api',
+            'recorded_by_id' => $merchant->getKey(),
+            'created_at' => now(),
+        ]);
+
+        SanctumScanProvenanceEvent::create([
+            'resource_id' => $complete->getKey(),
+            'event_type' => 'origin_declared',
+            'statement' => 'The merchant declared the resource origin.',
+            'location_label' => 'Rongai, Nakuru County',
+            'verification_status' => 'merchant_declared',
+            'recorded_by_guard' => 'merchant_api',
+            'recorded_by_id' => $merchant->getKey(),
+            'created_at' => now(),
+        ]);
+
+        $partial = SanctumScanResource::create([
+            'merchant_id' => $merchant->getKey(),
+            'resource_type' => 'agricultural_batch',
+            'display_name' => 'Partial batch',
+            'category' => 'Produce',
+            'origin_label' => 'Earlier origin label',
+            'quantity' => 25,
+            'unit' => null,
+            'status' => 'published',
+        ]);
+
+        SanctumScanProvenanceEvent::create([
+            'resource_id' => $partial->getKey(),
+            'event_type' => 'origin_declared',
+            'statement' => 'An earlier origin was declared.',
+            'location_label' => 'Different historical label',
+            'verification_status' => 'merchant_declared',
+            'recorded_by_guard' => 'merchant_api',
+            'recorded_by_id' => $merchant->getKey(),
+            'created_at' => now(),
+        ]);
+
+        $exitCode = Artisan::call('sanctum-scan:audit-resource-claims', [
+            '--chunk' => 1,
+            '--json' => true,
+        ]);
+        $output = Artisan::output();
+        $report = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame(0, $exitCode);
+        $this->assertSame('read_only', $report['mode']);
+        $this->assertSame(2, $report['counts']['resources_scanned']);
+        $this->assertSame(2, $report['counts']['resources_with_origin_value']);
+        $this->assertSame(1, $report['counts']['origin_with_exact_legacy_declaration_event_candidate']);
+        $this->assertSame(1, $report['counts']['origin_candidate_with_owner_actor_match']);
+        $this->assertSame(1, $report['counts']['resources_with_harvest_date_value']);
+        $this->assertSame(1, $report['counts']['harvest_date_without_typed_claim_binding']);
+        $this->assertSame(2, $report['counts']['resources_with_quantity_value']);
+        $this->assertSame(1, $report['counts']['resources_with_quantity_unit']);
+        $this->assertSame(1, $report['counts']['resources_with_complete_quantity_pair']);
+        $this->assertSame(1, $report['counts']['resources_with_partial_quantity_pair']);
+        $this->assertSame(1, $report['counts']['complete_quantity_without_typed_claim_binding']);
+        $this->assertStringNotContainsString('Rongai, Nakuru County', $output);
+        $this->assertStringNotContainsString('Earlier origin label', $output);
+        $this->assertArrayNotHasKey('recorded_by_id', $report['counts']);
+
+        // The command must not mutate the resource or its existing event history.
+        $this->assertSame(2, SanctumScanResource::query()->count());
+        $this->assertSame(3, SanctumScanProvenanceEvent::query()->count());
+        $this->assertSame('Rongai, Nakuru County', $complete->fresh()->origin_label);
+        $this->assertNull($partial->fresh()->unit);
+    }
+
+    public function test_resource_claim_readiness_audit_rejects_invalid_chunk_sizes(): void
+    {
+        $exitCode = Artisan::call('sanctum-scan:audit-resource-claims', [
+            '--chunk' => 0,
+            '--json' => true,
+        ]);
+
+        $this->assertSame(1, $exitCode);
+        $this->assertStringContainsString('between 1 and 5000', Artisan::output());
     }
 
     private function referenceFromUrl(string $url): string
