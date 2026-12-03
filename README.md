@@ -22,6 +22,7 @@ Sanctum Scan's protocol is documented separately from the Laravel reference impl
 
 - [Protocol Specification v0.1.0](docs/protocol/SPECIFICATION.md) — protocol objects, lifecycles, trust boundaries, interoperability and conformance.
 - [JSON Schema Package v0.1.0](docs/protocol/schemas/README.md) — machine-readable Draft 2020-12 schemas and example fixtures.
+- [Protocol v0.2.0 Development Roadmap](docs/protocol/ROADMAP-v0.2.0.md) — proposed backwards-compatible next-version scope, decision dependencies and manual verification requirements.
 - [Sanctum Scan Whitepaper](docs/whitepapers/Sanctum_Scan_Whitepaper_v0.1.md) — product thesis, architecture and research direction.
 
 These protocol contracts are drafts for technical review. Current API and implementation status remains documented in the API guides, Feature Map and Engineering Roadmap.
