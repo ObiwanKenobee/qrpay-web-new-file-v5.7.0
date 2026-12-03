@@ -1,5 +1,29 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-02 verification and consolidation update
+
+The following items supersede the older statement above that the first GitHub runner execution is merely pending.
+
+- PRs [#68](../../pull/68) through [#74](../../pull/74) remain open and target `main`; no merge or test pass is implied by their existence.
+- PR #74's two ADR 0016 workflow runs, [46891899299](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891899299) and [46891961992](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891961992), each ended before runner allocation. Their G1/G2/G3/G7/G8, G4/G5 and protocol-schema jobs report `runner_id: 0`, an empty runner name and an empty `steps` array.
+- CodeQL run [46891961677](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46891961677) has the same pre-allocation signature for both language jobs.
+- The M038 documentation PR also reproduced the incident in [run 46893862571](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46893862571): all three workflow jobs ended with `runner_id: 0`, empty runner names and no executed steps.
+- The event logs therefore do not establish an application test failure or a passing verification gate. The owner-level Actions dispatch incident remains open in [issue #21](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/issues/21).
+- The local gate entry point remains `composer check`. It runs G1, G2, G7, G3 and G8; G4/G5 require the MySQL workflow environment; protocol schemas are checked with `bash tools/validate-protocol-schemas.sh`.
+
+- The repository is public and personally owned. GitHub documents standard hosted runner use as free for public repositories; an exhausted private-repository minute quota is therefore not the leading explanation.
+- GitHub Status reported Actions operational and no incident on 2026-12-02. This does not rule out an account-scoped problem.
+- GitHub documents a separate account/repository disabled state for Actions that cannot be restored by changing normal repository settings; GitHub Support must review that state.
+- Run #75 re-run attempts were accepted by the API but the queried original runs remained at `startup_failure` attempt 1; logs remain unavailable (`BlobNotFound`).
+- The latest M038 commit itself generated three additional immediate `startup_failure` runs with an empty job collection: [46905959940](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905959940) (ADR 0016), [46905957356](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905957356) (Laravel), and [46905954139](https://github.com/ObiwanKenobee/qrpay-web-new-file-v5.7.0/actions/runs/46905954139) (CodeQL).
+
+
+**Current release rule:** keep all seven PRs unmerged until they have received review, merge conflicts have been resolved against the updated base, and required verification has actually executed. A runner dispatch failure is neither a test result nor an exception to the merge gate.
+
+See [M038 — Verification Recovery and PR Consolidation](M038-verification-recovery-and-pr-consolidation.md) for the recovery checklist and dependency-aware review order.
+
+---
+
 **Date:** 2026-11-17
 **Branch:** `main` with M020 in progress on PR #25, M021 in progress on `sanctum-scan/m021-canonical-provenance-adrs`, and M022 in progress on `sanctum-scan/m022-genuine-settlement-concurrency`
 **Method:** roadmap phases from [`README.md`](../README.md#13-development-roadmap) mapped to repository evidence per ADR 0017. A capability is only **Verified** when an executed test or command proves it; roadmap checkboxes are not evidence.
