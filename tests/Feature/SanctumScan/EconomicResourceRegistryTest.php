@@ -9,6 +9,8 @@ use App\Models\Merchants\Merchant;
 use App\Models\SanctumScanProvenanceEvent;
 use App\Models\SanctumScanReference;
 use App\Models\SanctumScanResource;
+use App\Services\SanctumScan\ResourceRegistrationManager;
+use App\Services\SanctumScan\ScanReferenceIssuer;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
