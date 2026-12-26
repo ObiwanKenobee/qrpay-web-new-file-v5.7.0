@@ -76,8 +76,8 @@ php artisan sanctum:protocol-identifiers:audit --format=json --output=storage/ap
 - `--format=json` emits the versioned report contract.
 - `--output` writes only the sanitized report file; it must not write to the database.
 - There is no `--apply`, `--backfill`, `--issue`, or repair mode. Such flags must be rejected, not silently ignored.
-- The command must require an explicit non-production environment confirmation for test fixtures, but the audit itself is read-only in every environment.
-- Unsupported database drivers or an unresolvable connection topology produce a blocked/incomplete report and a non-zero exit code.
+- The read-only audit may run in any environment after the M043 preconditions are cleared; it must not require fixture data or a production mutation confirmation.
+- If `--output` is used, write only the aggregate report outside the public webroot with restrictive file permissions. Unsupported database drivers or an unresolvable connection topology produce a blocked/incomplete report and a non-zero exit code.
 
 The command is not being added in this design-only step.
 
@@ -87,7 +87,7 @@ Implement as small, independently testable services:
 
 1. **Inventory loader** — reads the twelve fixed configured subject entries and validates the model class, expected object type, table, primary-key name and connection.
 2. **Connection preflight** — verifies that all source models and the registry table can be audited on the same supported database connection. A registry that is absent from a configured subject connection is a blocker. Do not attempt cross-database reconciliation in v1.
-3. **Read-only snapshot** — opens one consistent read transaction for the common connection; all queries in one report use that snapshot. On unsupported engines or multi-connection topologies, fail closed. Do not issue schema-changing statements or lock mutations.
+3. **Read-only snapshot** — opens one consistent read transaction for the common connection; all queries in one report use that snapshot. On MySQL, set the next transaction to `READ ONLY` before beginning it; on SQLite, enable connection-level `PRAGMA query_only=ON` for the audit and restore the prior setting in a `finally` block. Reject an already-open/ambient transaction. On unsupported engines or multi-connection topologies, fail closed. Do not issue schema-changing statements or lock mutations.
 4. **Constraint inspector** — checks the two required uniqueness constraints: global `protocol_id` and `(subject_type, subject_id)`. Use driver-specific metadata reads for SQLite and MySQL; an unknown metadata response is `unknown`, not `present`.
 5. **Registry auditor** — reads registry rows and validates the type allowlist, URN profile, type-segment agreement, retirement state, uniqueness groups, and source existence.
 6. **Source reconciler** — for each allowlisted subject, compares raw physical source-row counts with resolver-visible counts, active/retired mapping counts, and missing mappings. It must respect the configured Eloquent model's global scopes when determining resolver visibility.
@@ -192,6 +192,7 @@ The report's `example_only: true` fixture contains zeroed synthetic counters and
 - Unsupported driver and multiple-connection configuration.
 - Repeated run produces the same counts/findings apart from run metadata.
 - SQL query listener observes no INSERT, UPDATE, DELETE, REPLACE, TRUNCATE, ALTER, CREATE or DROP statements.
+- MySQL tests prove the audit connection is inside a read-only transaction; SQLite tests prove `query_only` is enabled during the audit and restored afterward.
 - Full table snapshots before and after remain unchanged; tests compare source and registry rows, not only row counts.
 - `ProtocolIdentifierService` allocation/retirement methods and UUID generation are never invoked.
 
