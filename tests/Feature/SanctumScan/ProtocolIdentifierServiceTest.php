@@ -116,7 +116,7 @@ class ProtocolIdentifierServiceTest extends TestCase
             try {
                 $service->issueFor($resource, 'economic_resource');
                 $this->fail('A non-positive or non-integer subject key must be rejected.');
-            } catch (\\InvalidArgumentException $exception) {
+            } catch (\InvalidArgumentException $exception) {
                 $this->assertStringContainsString(
                     'positive integer primary key',
                     $exception->getMessage()
