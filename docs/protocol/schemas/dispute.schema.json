@@ -194,6 +194,61 @@
           "withdrawn_at"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "open",
+              "resolution_proposed",
+              "withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "resolved_by"
+              ]
+            },
+            {
+              "required": [
+                "resolved_at"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "open",
+              "resolution_proposed",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "withdrawn_at"
+          ]
+        }
+      }
     }
   ]
 }
