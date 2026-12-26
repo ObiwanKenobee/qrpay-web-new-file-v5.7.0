@@ -1,0 +1,11 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "verifier_institution",
+  "id": "verifier_institution_example_001",
+  "name": "Example Independent Inspection Institute",
+  "organization_type": "inspection_body",
+  "country_code": "KE",
+  "registration_reference": "EXAMPLE-REG-001",
+  "website": "https://example.org",
+  "status": "active"
+}
