@@ -373,8 +373,8 @@
       "field": "evidence-record.review_refs[]",
       "disposition": "deferred_from_v0.1",
       "current_shape": "field removed from the draft evidence-record schema",
-      "rationale": "The current Laravel review table records a platform-admin evidence review, but ADR 0024 has no review object type and v0.1 has no review schema. The draft represents the action in attributed event history (evidence.reviewed) rather than minting an untyped review identifier.",
-      "required_action": "A future review-object type requires a separate ADR, immutable object semantics, a dedicated schema, and a coordinated schema-package version change."
+      "rationale": "The current Laravel review path creates an immutable private SanctumScanExchangeEvidenceReview row and records the application exchange event dispute_evidence_reviewed. The v0.1 schema does not define a separate review object, and the current M040 lifecycle mapping does not establish a canonical mapping from that event to evidence.reviewed. The protocol draft therefore omits an untyped review reference.",
+      "required_action": "Keep review_refs absent until a separate decision defines whether a review is addressable. Independently specify and validate the Laravel dispute_evidence_reviewed to protocol evidence.reviewed event mapping before claiming event-level wire conformance."
     }
   ]
 }
