@@ -252,6 +252,40 @@ class ProtocolIdentifierServiceTest extends TestCase
         $this->assertDatabaseCount('sanctum_scan_protocol_identifiers', 2);
     }
 
+    public function test_registry_model_rejects_fractional_subject_ids_and_initially_retired_mappings(): void
+    {
+        $valid = [
+            'protocol_id' => 'urn:sanctum-scan:resource:550e8400-e29b-41d4-a716-446655440000',
+            'object_type' => 'resource',
+            'subject_type' => 'economic_resource',
+            'created_at' => now(),
+        ];
+
+        foreach (['1.5', '1e2', '0', '-1', 0, -1] as $invalidSubjectId) {
+            try {
+                SanctumScanProtocolIdentifier::create($valid + [
+                    'protocol_id' => 'urn:sanctum-scan:resource:550e8400-e29b-41d4-a716-446655440001',
+                    'subject_id' => $invalidSubjectId,
+                ]);
+                $this->fail('Registry model must reject non-positive integer subject IDs.');
+            } catch (LogicException $exception) {
+                $this->assertStringContainsString('positive integers', $exception->getMessage());
+            }
+        }
+
+        try {
+            SanctumScanProtocolIdentifier::create($valid + [
+                'subject_id' => 1,
+                'retired_at' => now(),
+            ]);
+            $this->fail('A registry mapping must be created active, then retired through the lifecycle.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('created active', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('sanctum_scan_protocol_identifiers', 0);
+    }
+
     public function test_protocol_identifier_identity_fields_cannot_be_updated_or_deleted(): void
     {
         $resource = $this->resource(1);
