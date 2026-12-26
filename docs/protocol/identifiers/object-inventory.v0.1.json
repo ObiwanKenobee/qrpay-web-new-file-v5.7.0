@@ -1,0 +1,363 @@
+{
+  "inventory_version": "0.1.0-draft",
+  "status": "readiness_audit",
+  "decision_dependency": "ADR 0024",
+  "canonical_profile": {
+    "template": "urn:sanctum-scan:{object_type}:{uuid_v4}",
+    "uuid_version": 4,
+    "lowercase": true,
+    "uuid_hyphenated": true,
+    "cryptographically_secure_random_source_required": true,
+    "max_object_type_length": 20,
+    "max_identifier_length": 74,
+    "immutable": true,
+    "example_values_are_not_allocations": true
+  },
+  "object_types": [
+    {
+      "object_type": "participant",
+      "protocol_name": "Participant",
+      "schema_files": [
+        "docs/protocol/schemas/common.schema.json"
+      ],
+      "schema_pointers": [
+        "common.schema.json#/$defs/participant/properties/id",
+        "exchange-event.schema.json#/properties/actor/properties/participant_id",
+        "evidence-record.schema.json#/properties/submitter/properties/id"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "user_account",
+          "table": "users",
+          "model_path": "app/Models/User.php",
+          "migration_path": null,
+          "principal_role": "buyer or individual participant"
+        },
+        {
+          "source_type": "merchant_account",
+          "table": "merchants",
+          "model_path": "app/Models/Merchants/Merchant.php",
+          "migration_path": null,
+          "principal_role": "merchant participant"
+        }
+      ],
+      "identity_rule": "Issue a distinct participant identifier for each user or merchant account by default. Never infer cross-account identity from matching names, email, telephone or username. Account linking must be an explicit, separately audited relationship and must not rewrite historical IDs.",
+      "status": "schema_defined_multiple_principals"
+    },
+    {
+      "object_type": "scan-reference",
+      "protocol_name": "Scan reference record",
+      "schema_files": [
+        "docs/protocol/schemas/scan-reference.schema.json"
+      ],
+      "schema_pointers": [
+        "scan-reference.schema.json#/properties/id"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "scan_reference",
+          "table": "sanctum_scan_references",
+          "model_path": "app/Models/SanctumScanReference.php",
+          "migration_path": "database/migrations/2026_11_13_130000_create_sanctum_scan_references_table.php"
+        }
+      ],
+      "secret_field": "reference_hash",
+      "secret_rule": "The high-entropy QR token and its SHA-256 reference_hash are secrets/lookup material and are not the scan-reference protocol ID.",
+      "status": "schema_defined"
+    },
+    {
+      "object_type": "resource",
+      "protocol_name": "Economic resource",
+      "schema_files": [
+        "docs/protocol/schemas/economic-resource.schema.json"
+      ],
+      "schema_pointers": [
+        "economic-resource.schema.json#/properties/id",
+        "scan-reference.schema.json#/properties/resource_id",
+        "exchange-offer.schema.json#/properties/resource_id",
+        "exchange-offer.schema.json#/properties/resource_snapshot/properties/id"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "economic_resource",
+          "table": "sanctum_scan_resources",
+          "model_path": "app/Models/SanctumScanResource.php",
+          "migration_path": "database/migrations/2026_11_13_150000_create_sanctum_scan_resources_table.php"
+        }
+      ],
+      "aliases": [
+        "economic_resource"
+      ],
+      "nested_reference_rule": "exchange-offer.resource_id and resource_snapshot.id refer to the same resource protocol identifier; snapshots do not mint another resource ID.",
+      "status": "schema_defined"
+    },
+    {
+      "object_type": "exchange",
+      "protocol_name": "Exchange offer",
+      "schema_files": [
+        "docs/protocol/schemas/exchange-offer.schema.json"
+      ],
+      "schema_pointers": [
+        "exchange-offer.schema.json#/properties/id",
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=exchange",
+        "evidence-record.schema.json#/properties/subject/properties/id when subject.type=exchange"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "exchange_offer",
+          "table": "sanctum_scan_exchanges",
+          "model_path": "app/Models/SanctumScanExchange.php",
+          "migration_path": "database/migrations/2026_11_13_160000_create_sanctum_scan_exchanges_table.php"
+        }
+      ],
+      "status": "schema_defined"
+    },
+    {
+      "object_type": "exchange-event",
+      "protocol_name": "Attributed event",
+      "schema_files": [
+        "docs/protocol/schemas/exchange-event.schema.json"
+      ],
+      "schema_pointers": [
+        "exchange-event.schema.json#/properties/id"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "exchange_event",
+          "table": "sanctum_scan_exchange_events",
+          "model_path": "app/Models/SanctumScanExchangeEvent.php",
+          "migration_path": "database/migrations/2026_11_13_161000_create_sanctum_scan_exchange_events_table.php"
+        },
+        {
+          "source_type": "resource_provenance_event",
+          "table": "sanctum_scan_provenance_events",
+          "model_path": "app/Models/SanctumScanProvenanceEvent.php",
+          "migration_path": "database/migrations/2026_11_13_151000_create_sanctum_scan_provenance_events_table.php"
+        }
+      ],
+      "subject_type_aliases": {
+        "economic_resource": "resource",
+        "exchange": "exchange",
+        "evidence": "evidence",
+        "dispute": "dispute"
+      },
+      "status": "schema_defined_event_family_mapping_pending"
+    },
+    {
+      "object_type": "evidence",
+      "protocol_name": "Evidence record",
+      "schema_files": [
+        "docs/protocol/schemas/evidence-record.schema.json"
+      ],
+      "schema_pointers": [
+        "evidence-record.schema.json#/properties/id",
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=evidence"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "payment_evidence",
+          "table": "sanctum_scan_exchange_payment_evidence",
+          "model_path": "app/Models/SanctumScanExchangePaymentEvidence.php",
+          "migration_path": "database/migrations/2026_11_13_162000_create_sanctum_scan_exchange_payment_evidence_table.php"
+        },
+        {
+          "source_type": "dispute_evidence",
+          "table": "sanctum_scan_exchange_dispute_evidence",
+          "model_path": "app/Models/SanctumScanExchangeDisputeEvidence.php",
+          "migration_path": "database/migrations/2026_11_13_165000_create_sanctum_scan_exchange_dispute_evidence_table.php"
+        }
+      ],
+      "shared_uniqueness_requirement": "All source tables using the evidence type segment must draw from one global uniqueness domain.",
+      "status": "schema_defined_multiple_backing_tables"
+    },
+    {
+      "object_type": "dispute",
+      "protocol_name": "Dispute",
+      "schema_files": [],
+      "schema_pointers": [
+        "exchange-event.schema.json#/properties/subject/properties/id when subject.type=dispute",
+        "evidence-record.schema.json#/properties/subject/properties/id when subject.type=dispute"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "exchange_dispute",
+          "table": "sanctum_scan_exchange_disputes",
+          "model_path": "app/Models/SanctumScanExchangeDispute.php",
+          "migration_path": "database/migrations/2026_11_13_163000_create_sanctum_scan_exchange_disputes_table.php"
+        }
+      ],
+      "status": "schema_gap"
+    },
+    {
+      "object_type": "attestation",
+      "protocol_name": "Institutional attestation",
+      "schema_files": [],
+      "schema_pointers": [
+        "evidence-record.schema.json#/properties/attestation_refs/items"
+      ],
+      "backing_sources": [
+        {
+          "source_type": "independent_attestation",
+          "table": "sanctum_scan_independent_attestations",
+          "model_path": "app/Models/SanctumScanIndependentAttestation.php",
+          "migration_path": "database/migrations/2026_11_13_170000_create_sanctum_scan_independent_attestations_table.php"
+        }
+      ],
+      "status": "schema_gap"
+    },
+    {
+      "object_type": "verifier-institution",
+      "protocol_name": "Verifier institution",
+      "schema_files": [],
+      "schema_pointers": [],
+      "backing_sources": [
+        {
+          "source_type": "verifier_institution",
+          "table": "sanctum_scan_verifier_institutions",
+          "model_path": "app/Models/SanctumScanVerifierInstitution.php",
+          "migration_path": "database/migrations/2026_11_13_167000_create_sanctum_scan_verifier_institutions_table.php"
+        }
+      ],
+      "status": "schema_gap"
+    }
+  ],
+  "unresolved_references": [
+    {
+      "field": "evidence-record.review_refs[]",
+      "current_shape": "generic common identifier",
+      "problem": "ADR 0024 has no review object type and the schema does not constrain the referenced object.",
+      "required_action": "Define whether reviews become addressable protocol objects with their own type segment/schema or whether review_refs is narrowed to a different contract before IDs are issued."
+    }
+  ],
+  "schema_observations": [
+    {
+      "file": "docs/protocol/schemas/common.schema.json",
+      "pointer": "/$defs/identifier",
+      "current_pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "consequence": "The current schema does not enforce the proposed type-qualified UUIDv4 URN."
+    },
+    {
+      "file": "docs/protocol/schemas/exchange-event.schema.json",
+      "pointer": "/properties/subject/properties/type",
+      "current_values": [
+        "economic_resource",
+        "exchange",
+        "evidence",
+        "dispute"
+      ],
+      "consequence": "economic_resource is the event subject vocabulary alias for the resource object type segment; adapters must not mint an economic_resource ID type."
+    },
+    {
+      "file": "docs/protocol/schemas/evidence-record.schema.json",
+      "pointer": "/properties/review_refs/items",
+      "current_values": [
+        "generic identifier"
+      ],
+      "consequence": "The target object type for review_refs is unresolved."
+    },
+    {
+      "file": "docs/protocol/schemas/provenance-manifest.schema.json",
+      "pointer": "/properties/data",
+      "current_values": [
+        "unconstrained nested object"
+      ],
+      "consequence": "The manifest envelope has no top-level protocol object ID; nested identifiers are not fully constrained by this schema."
+    }
+  ],
+  "example_fixture_policy": {
+    "canonical_ids_currently_present": false,
+    "examples_are_illustrative": true,
+    "observed_examples": [
+      "scanref_rongai_2026_004",
+      "resource_shangi_batch_2026_004",
+      "merchant_rongai_01",
+      "exchange_2026_000041",
+      "event_exchange_000041_001",
+      "evidence_exchange_000041_001",
+      "dispute_exchange_000041"
+    ],
+    "required_action": "After ADR 0024 acceptance, replace example IDs with consistent, deterministic, type-correct UUIDv4 URN fixtures and preserve referential equality across every example."
+  },
+  "storage_recommendation": {
+    "preferred_pattern": "single_protocol_identifier_registry",
+    "table": "sanctum_scan_protocol_identifiers",
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT UNSIGNED",
+        "purpose": "internal registry key"
+      },
+      {
+        "name": "protocol_id",
+        "type": "VARCHAR(74)",
+        "nullable": false,
+        "unique": true,
+        "purpose": "immutable type-qualified UUIDv4 URN"
+      },
+      {
+        "name": "object_type",
+        "type": "VARCHAR(20)",
+        "nullable": false,
+        "purpose": "controlled protocol object type segment"
+      },
+      {
+        "name": "subject_type",
+        "type": "VARCHAR(48)",
+        "nullable": false,
+        "purpose": "stable application subject code; never a PHP class name"
+      },
+      {
+        "name": "subject_id",
+        "type": "BIGINT UNSIGNED",
+        "nullable": false,
+        "purpose": "local primary key for the subject"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": false,
+        "purpose": "registry allocation time"
+      },
+      {
+        "name": "retired_at",
+        "type": "TIMESTAMP NULL",
+        "nullable": true,
+        "purpose": "retire without reusing or deleting the identifier"
+      }
+    ],
+    "constraints": [
+      "UNIQUE(protocol_id) across every object type and backing table",
+      "UNIQUE(subject_type, subject_id) so one local object has at most one protocol ID",
+      "CHECK or application allowlist that object_type is one of the accepted ADR 0024 segments",
+      "Resolve subject_type through an allowlisted stable registry, not arbitrary class names"
+    ],
+    "polymorphic_integrity_caveat": "A central polymorphic registry cannot have a conventional foreign key from subject_id to several different domain tables. Creation and retirement must be transactional; resolution must verify the subject exists and its mapped type matches; an integrity audit must detect orphaned mappings. Registry rows are retired, not reused.",
+    "rationale": "One global unique index handles repeated object types across multiple backing tables (participants and evidence) while keeping all existing integer foreign keys and primary keys intact.",
+    "rejected_shortcut": "Adding protocol_id independently to every table would enforce uniqueness only within each table and would not by itself enforce global uniqueness for participant/evidence object types backed by multiple tables.",
+    "identity_rule": "Each users row and each merchants row receives its own participant mapping by default. Account linking is a separate audited relationship; it does not overwrite or merge already-issued identifiers.",
+    "creation_rule": "Allocate the mapping in the same database transaction as new addressable object creation. Never mint on read. Backfill historical objects in idempotent locked batches.",
+    "event_rule": "Allocate event IDs in the same transaction as immutable event insertion. Preserve occurred_at independently from the registry created_at and event recorded_at.",
+    "deletion_rule": "Do not delete or recycle allocated protocol IDs. Retire identifiers while retaining the mapping record; resolution of retired/missing subjects fails closed.",
+    "status": "recommended_for_review_not_approved"
+  },
+  "rollout_gates": [
+    "Accept ADR 0024 and settle the object-type vocabulary, including unresolved review references.",
+    "Ratify participant principal semantics and the two-account-table mapping policy.",
+    "Approve the registry storage, polymorphic integrity controls, retirement policy and backfill strategy.",
+    "Tighten the shared identifier schema and update all examples/negative fixtures in one reviewed protocol change.",
+    "Implement registry allocation and idempotent legacy backfill without changing internal primary keys.",
+    "Add read-only resolvers and prove no identifier is minted during serialization.",
+    "Implement typed protocol projections only after missing-ID and authorization gates pass."
+  ],
+  "readiness_blockers": [
+    "ADR 0024 is proposed, not accepted.",
+    "The current identifier schema permits non-URN values.",
+    "Example fixtures use illustrative identifiers rather than the proposed UUIDv4 URN form.",
+    "Dispute, attestation and verifier-institution do not yet have dedicated object schemas.",
+    "review_refs has no controlled object type.",
+    "Participant IDs span separate users and merchants principals.",
+    "Evidence IDs span multiple backing tables and require global uniqueness.",
+    "The resource event subject alias requires explicit mapping.",
+    "No approved persistence or backfill migration exists."
+  ]
+}

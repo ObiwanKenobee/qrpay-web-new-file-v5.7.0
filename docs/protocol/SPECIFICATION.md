@@ -506,6 +506,21 @@ The exchange lifecycle MUST enforce actor and state preconditions:
 
 The current reference API allows merchant cancellation while the offer is awaiting buyer acceptance. Resource archival or unavailability may also prevent further acceptance. Additional cancellation and post-acceptance termination semantics require an explicit later decision.
 
+#### 7.2.1 Timestamp consistency in current-state projections
+
+A protocol exchange-offer projection MUST include a non-null timestamp for each successful lifecycle transition represented by its current state:
+
+- `accepted` requires `accepted_at`;
+- `declined` requires `declined_at`;
+- `dispatched` requires both `accepted_at` and `dispatched_at`;
+- `received` requires `accepted_at`, `dispatched_at`, and `received_at`;
+- `cancelled` requires `cancelled_at`;
+- `expired` requires a non-null `expires_at` deadline; it is not the timestamp at which the platform recorded the expiry determination.
+
+Timestamps for transitions that have not occurred MUST be omitted or represented as null. Under the current lifecycle, `cancelled` and `expired` are pre-acceptance outcomes; a projection in either state MUST NOT contain acceptance, dispatch, or receipt timestamps. A `declined` projection MUST NOT contain an acceptance timestamp. An `offered` projection MUST NOT contain a timestamp for a later lifecycle transition.
+
+These are snapshot consistency requirements, not proof that the event occurred or that the actor was authorised. The event record remains the source for actor attribution and history. Implementations MUST validate chronological ordering and state-transition authority in their lifecycle service; JSON Schema cannot establish that one arbitrary timestamp is earlier than another or that an expiry time is in the past.
+
 ### 7.3 Agreement snapshot
 
 On acceptance, the agreed resource and commercial terms MUST remain inspectable even if the publisher later edits the live resource record.
@@ -526,6 +541,30 @@ Implementations MUST NOT infer a new agreement from a later resource update.
 Offer, acceptance, decline, dispatch, receipt, cancellation, expiry, payment-evidence submission, dispute action, review, and verifier action SHOULD be recorded as distinct events with actor attribution.
 
 A dispatch event means that the merchant declared dispatch or availability. A receipt event means that the buyer declared receipt. Neither event, by itself, represents an independent logistics observation.
+
+### 7.5 Reference implementation event mapping
+
+The Laravel reference implementation uses internal event names, actor guards, and verification labels that are intentionally different from protocol vocabulary. The proposed mapping is published in [`docs/protocol/mappings/laravel-exchange-lifecycle.v0.1.json`](mappings/laravel-exchange-lifecycle.v0.1.json).
+
+The current lifecycle mapping is:
+
+| Laravel event | Protocol event | Implementation actor | Protocol actor | Protocol claim class |
+|---|---|---|---|---|
+| `offer_issued` | `exchange.offer_issued` | `merchant_api` | participant / merchant | `participant_declared` |
+| `offer_accepted` | `exchange.accepted` | `api` | participant / buyer | `participant_declared` |
+| `offer_declined` | `exchange.declined` | `api` | participant / buyer | `participant_declared` |
+| `dispatch_declared` | `exchange.dispatched` | `merchant_api` | participant / merchant | `participant_declared` |
+| `receipt_confirmed` | `exchange.received` | `api` | participant / buyer | `participant_declared` |
+| `offer_cancelled` | `exchange.cancelled` | `merchant_api` | participant / merchant | `participant_declared` |
+| `offer_withdrawn` | `exchange.cancelled` | `system` | system | `system_recorded` |
+| `offer_expired` | `exchange.expired` | `system` | system | `system_recorded` |
+
+The two cancellation causes remain distinguishable through actor attribution and their original descriptions; a system withdrawal MUST NOT be rewritten as a merchant cancellation.
+
+The projection maps the event row's nullable `occurred_at` to protocol `occurred_at` and platform `created_at` to protocol `recorded_at`. An implementation MUST NOT substitute the record time for an unknown occurrence time. Internal `merchant_declared` and `buyer_declared` both map to `participant_declared`; `system_recorded` remains `system_recorded`.
+
+This is a proposed reference mapping, not a serializer or permission to expose event data. It covers no payment, settlement, dispute, evidence, or verifier event family. Event, exchange, and participant IDs require durable protocol mappings under ADR 0024; serializers MUST fail closed when those mappings are missing and MUST NOT expose local integer IDs.
+
 
 ---
 
