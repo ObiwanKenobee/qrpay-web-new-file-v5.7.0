@@ -34,6 +34,13 @@ for schema_name in "${schema_names[@]}"; do
         -d "${SCHEMA_DIR}/examples/${schema_name}.json"
 done
 
+echo "Validating dispute lifecycle state fixtures..."
+for state in open resolved withdrawn; do
+    ajv validate "${AJV_COMMON_ARGS[@]}" \\
+        -s "${SCHEMA_DIR}/dispute.schema.json" \\
+        -d "${SCHEMA_DIR}/examples/dispute-${state}.json"
+done
+
 echo "Validating exchange-offer lifecycle state fixtures..."
 for state in accepted declined dispatched received cancelled expired; do
     ajv validate "${AJV_COMMON_ARGS[@]}" \
@@ -56,6 +63,8 @@ expect_invalid() {
 expect_invalid exchange-offer exchange-offer-missing-buyer
 expect_invalid scan-reference scan-reference-invalid-date-time
 expect_invalid dispute dispute-invalid-status
+expect_invalid dispute dispute-proposed-missing-proposal
+expect_invalid dispute dispute-open-with-withdrawn-at
 expect_invalid attestation attestation-invalid-outcome
 expect_invalid verifier-institution verifier-institution-invalid-country-code
 expect_invalid exchange-offer exchange-offer-accepted-missing-accepted-at
