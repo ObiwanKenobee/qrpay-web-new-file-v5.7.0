@@ -17,6 +17,9 @@ This package turns the protocol's initial logical objects into machine-readable 
 | `exchange-offer.schema.json` | Bilateral exchange and agreement snapshot |
 | `exchange-event.schema.json` | Attributed event in a resource, exchange, evidence or dispute history |
 | `evidence-record.schema.json` | Immutable participant-submitted evidence metadata |
+| `dispute.schema.json` | Current-state projection of a bilateral exchange dispute |
+| `attestation.schema.json` | Immutable, evidence-version-bound institutional attestation |
+| `verifier-institution.schema.json` | Curated verifier institution registry profile |
 | `provenance-manifest.schema.json` | Current participant provenance export envelope |
 
 Examples are in `examples/`. The examples are fixtures for shape validation; the provenance manifest example also has a digest computed over its `data` object using compact UTF-8 JSON with the key order shown.
@@ -55,9 +58,10 @@ These checks validate a current-state projection. They do not prove that the und
 3. Amounts and quantities are decimal strings. Do not parse them into binary floating-point values for financial or quantity arithmetic.
 4. A resource origin or quantity with source `publisher_declared` remains a publisher declaration. A schema-valid object is not a verified real-world claim.
 5. An `exchange_offer` status describes the exchange workflow. It is separate from payment-evidence review and settlement-record state.
-6. An `evidence_record` describes a participant-submitted artifact. Platform reviews and institutional attestations are separate records and trust claims.
+6. An `evidence_record` describes a participant-submitted artifact. Platform reviews and institutional attestations are separate records and trust claims. The draft `attestation.schema.json` defines the institutional attestation projection; platform-admin evidence reviews remain attributed events (`evidence.reviewed`) and are not addressable review objects in v0.1.
 7. The provenance manifest digest covers `data` only. A valid JSON Schema instance does not establish digest validity; consumers must run the provenance verifier or independently recompute the digest.
 8. No schema in this package authorises fund custody, payment execution, refunds, escrow, or provider settlement.
+9. The evidence record deliberately omits `review_refs[]`: the current protocol vocabulary has no typed review object. Do not mint review identifiers or invent a tenth object type. A future review object requires a separate protocol decision and schema.
 
 ## Validation
 
