@@ -36,8 +36,8 @@ done
 
 echo "Validating dispute lifecycle state fixtures..."
 for state in open resolved withdrawn; do
-    ajv validate "${AJV_COMMON_ARGS[@]}" \\
-        -s "${SCHEMA_DIR}/dispute.schema.json" \\
+    ajv validate "${AJV_COMMON_ARGS[@]}" \
+        -s "${SCHEMA_DIR}/dispute.schema.json" \
         -d "${SCHEMA_DIR}/examples/dispute-${state}.json"
 done
 
