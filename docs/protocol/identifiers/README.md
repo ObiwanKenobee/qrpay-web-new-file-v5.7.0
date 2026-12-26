@@ -19,9 +19,9 @@ The current inventory covers:
 - participant: separate user and merchant account principals;
 - scan-reference, resource, exchange, and exchange-event;
 - evidence across payment-evidence and dispute-evidence backing tables;
-- dispute, attestation, and verifier-institution, which still need dedicated object schemas.
+- dispute, attestation, and verifier-institution, which now have draft object schemas on the M039–M042 integration branch and remain subject to technical review.
 
-The exchange-event subject vocabulary uses `economic_resource` while the identifier type segment is `resource`. This is an alias, not a tenth identifier type. `review_refs` also needs a decision because no `review` type segment exists in ADR 0024.
+The exchange-event subject vocabulary uses `economic_resource` while the identifier type segment is `resource`. This is an alias, not a tenth identifier type. The draft evidence schema omits `review_refs[]`: no `review` type segment or addressable review object is defined in ADR 0024. The current Laravel review is a private immutable application record; its application event mapping remains a separate review item.
 
 ## Recommended persistence design
 
@@ -70,3 +70,16 @@ python3 tools/audit-protocol-identifier-readiness.py
 ```
 
 The command checks inventory-to-ADR alignment, backing model/migration paths, the current schema identifier definition, and example fixture compatibility. A clean audit means the inventory is internally consistent; it does not mean implementation is approved or ready to issue identifiers.
+
+
+## M043 registry integrity engineering design
+
+The M043 design baseline specifies the read-only audit, sanitized dry-run report, finding taxonomy, and SQLite/MySQL verification plan:
+
+- [M043 engineering design](../../engineering/M043-registry-integrity-audit-and-backfill-dry-run.md)
+- [Versioned aggregate report JSON Schema](registry-audit-report.schema.json)
+- [Synthetic example report](examples/registry-audit-report.example.json)
+
+The report is aggregate-only and excludes protocol ID values, local database keys, personal data, scan tokens, evidence payloads and raw SQL/exception details. The fixture is synthetic, not a live audit result.
+
+**Implementation is still gated.** ADR 0024 is Proposed, the schema contracts require review, PR #82 remains under review, and required CI execution must be restored. No M043 command, backfill, identifier generation, API exposure or production write is included in this design step.
