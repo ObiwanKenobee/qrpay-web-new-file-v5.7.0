@@ -238,7 +238,7 @@ class ProtocolIdentifierService
         $expectedModel = $definition['model'];
 
         if (! $subject instanceof $expectedModel) {
-            throw new \\InvalidArgumentException(
+            throw new \InvalidArgumentException(
                 'The supplied model does not match the configured protocol identifier subject type.'
             );
         }
@@ -251,7 +251,7 @@ class ProtocolIdentifierService
                 && filter_var($key, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
 
         if (! $subject->exists || ! $isPositiveIntegerKey) {
-            throw new \\InvalidArgumentException(
+            throw new \InvalidArgumentException(
                 'A persisted subject with a positive integer primary key is required.'
             );
         }
