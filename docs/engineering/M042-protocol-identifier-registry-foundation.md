@@ -105,7 +105,7 @@ The service refuses allocation and retirement while disabled. Do not enable this
 - No backfill, dry-run, production ID issuance, or automatic participant-account linking.
 - No protocol serializer, endpoint, route, QR resolver change, or ID-based API lookup.
 - No schema tightening or example fixture rewrite; the existing examples remain draft-compatible.
-- No new dispute, attestation, verifier-institution, or review schemas.
+- The original M042 milestone did not include dispute, attestation, verifier-institution, or review schemas. A later protocol-documentation follow-up on this integration branch now drafts the first three object schemas; platform-admin review remains an event and has no v0.1 review identifier.
 - No changes to integer primary keys, existing foreign keys, payment flows, wallet balances, provider settlement, or protocol version.
 - No deletion hooks or registry-integrity audit command yet.
 
@@ -142,8 +142,8 @@ The migration's `down()` method now performs a pre-DDL check and refuses to drop
 ## Acceptance and rollout gates
 
 - [ ] ADR 0024 accepted or revised.
-- [ ] `review_refs` and all nine object types are settled.
-- [ ] Dedicated object schemas or explicit exclusions are approved for dispute, attestation and verifier institution.
+- [ ] The v0.1 deferral of `review_refs` is accepted; no review identifier is issued.
+- [ ] Draft dispute, attestation and verifier-institution schemas receive technical review and are accepted or revised.
 - [ ] Central registry and polymorphic integrity trade-off accepted.
 - [ ] Registry migration and service tests pass locally and in CI.
 - [ ] An integrity auditor and backfill dry-run report missing, orphaned and mismatched mappings.
