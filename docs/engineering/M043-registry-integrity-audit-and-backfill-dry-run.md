@@ -176,6 +176,7 @@ The report's `example_only: true` fixture contains zeroed synthetic counters and
 - Configuration loader rejects duplicate/missing codes, unknown object types, non-model classes and invalid table metadata.
 - Classifier tests every one of the twelve configured subject codes and shared object-type groups.
 - Report builder emits deterministic key/value ordering and validates against the report JSON Schema.
+- Negative JSON fixtures prove that wrong subject/object-type pairs, missing configured subject rows, and attempted raw protocol-ID fields are rejected by the schema.
 - Finding serializer cannot accept arbitrary database text or model attributes.
 
 ### Database feature tests (SQLite and MySQL)
