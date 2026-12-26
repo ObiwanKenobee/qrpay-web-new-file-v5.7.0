@@ -21,6 +21,9 @@ schema_names=(
     exchange-offer
     exchange-event
     evidence-record
+    dispute
+    attestation
+    verifier-institution
     provenance-manifest
 )
 
@@ -52,6 +55,9 @@ expect_invalid() {
 
 expect_invalid exchange-offer exchange-offer-missing-buyer
 expect_invalid scan-reference scan-reference-invalid-date-time
+expect_invalid dispute dispute-invalid-status
+expect_invalid attestation attestation-invalid-outcome
+expect_invalid verifier-institution verifier-institution-invalid-country-code
 expect_invalid exchange-offer exchange-offer-accepted-missing-accepted-at
 expect_invalid exchange-offer exchange-offer-declined-missing-declined-at
 expect_invalid exchange-offer exchange-offer-dispatched-missing-dispatched-at
