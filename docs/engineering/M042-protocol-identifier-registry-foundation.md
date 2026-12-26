@@ -81,7 +81,9 @@ Added `ProtocolIdentifierService`:
 
 - `issueFor()` requires a persisted, allowlisted Eloquent model and an open transaction on that model's database connection.
 - Repeated allocation is idempotent.
-- Database uniqueness arbitrates concurrent allocation; a bounded retry handles random identifier collisions.
+- Subject keys must be persisted positive integers; fractional, exponent-form, zero, negative and out-of-range keys are rejected before allocation.
+- Database uniqueness arbitrates concurrent allocation; retries are restricted to recognized uniqueness violations, while operational/schema/permission failures surface immediately.
+- After a uniqueness conflict, a locking read checks whether another allocator committed the subject mapping before a fresh UUID attempt is made.
 - `resolve()` validates the URN, checks the stored object type, looks up the fixed subject allowlist, and requires the backing model to exist.
 - Missing, malformed, retired-by-default, orphaned, and type-mismatched mappings fail closed.
 - `retireFor()` records retirement without deleting or recycling the identifier.
@@ -121,9 +123,10 @@ Focused tests were added in `tests/Feature/SanctumScan/ProtocolIdentifierService
 - type mismatch rejection;
 - bounded retry after a duplicate random identifier;
 - immutable identity fields and no deletion/reuse;
+- positive-integer subject key validation;
 - refusal to roll back a populated registry before DDL, plus the empty-registry rollback path.
 
-**Execution status:** The new tests have not been executed in this work session. The migration has not been run against an application database. GitHub Actions remains unavailable before runner allocation; no CI pass or migration-success claim is made. The PR is stacked on M041, while the repository workflow currently filters pull requests targeting `main`, so this stacked PR may not produce a workflow run even if Actions is restored.
+**Execution status:** The new tests have not been executed in this work session. The migration has not been run against an application database. GitHub Actions created CodeQL, ADR 0016 verification and Laravel CI runs for the PR head, but each failed before exposing any job steps; job records returned `steps: null` and the job-log endpoint returned `BlobNotFound`. Retrying the failed jobs produced the same result. These runs provide neither a test pass nor diagnostic evidence of an application-code failure. The current branch is a content-port integration branch based on `main`; the PR remains draft pending actionable verification.
 
 After a local checkout with dependencies installed, run:
 
