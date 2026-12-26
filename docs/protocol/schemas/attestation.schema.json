@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:attestation",
+  "title": "Sanctum Scan Independent Attestation",
+  "description": "An immutable record of an institutional verifier's bounded assessment of one evidence artifact version. Local mandate and membership foreign keys are not exposed; evidence, institution and verifier references must be resolved to durable protocol identifiers. This object does not establish institutional accreditation or facts outside the declared scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "evidence_id",
+    "institution_id",
+    "verifier_id",
+    "evidence_sha256",
+    "verification_scope",
+    "verification_method",
+    "outcome",
+    "basis_summary",
+    "attested_at",
+    "recorded_at"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "independent_attestation"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "evidence_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier",
+      "description": "Protocol identifier of the exact evidence record assessed."
+    },
+    "institution_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier",
+      "description": "Protocol identifier of the verifier institution."
+    },
+    "verifier_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier",
+      "description": "Participant protocol identifier for the authenticated verifier."
+    },
+    "evidence_sha256": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/sha256"
+    },
+    "verification_scope": {
+      "type": "string",
+      "enum": [
+        "document_authenticity",
+        "source_provenance",
+        "delivery_observation",
+        "quality_observation",
+        "payment_document",
+        "other"
+      ]
+    },
+    "verification_method": {
+      "type": "string",
+      "enum": [
+        "document_review",
+        "source_cross_check",
+        "site_inspection",
+        "direct_confirmation",
+        "other"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "corroborated",
+        "not_corroborated",
+        "unable_to_assess"
+      ]
+    },
+    "basis_summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 2000
+    },
+    "attested_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "recorded_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "source": {
+      "const": "independently_attested"
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}
