@@ -71,20 +71,27 @@ class ProtocolIdentifierService
                     ]);
                 }, 1);
             } catch (QueryException $exception) {
+                // Retry only database uniqueness violations. Connection, schema,
+                // permission and other query failures must surface immediately.
+                if (! $this->isUniqueConstraintViolation($exception)) {
+                    throw $exception;
+                }
+
                 // A concurrent allocator may have won the subject uniqueness race.
-                // Query after the failed savepoint/transaction has rolled back.
+                // Use a locking/current read so a committed mapping is visible even
+                // under repeatable-read transaction isolation.
                 $existing = SanctumScanProtocolIdentifier::on($connectionName)
                     ->where('subject_type', $subjectType)
                     ->where('subject_id', $subjectId)
+                    ->lockForUpdate()
                     ->first();
 
                 if ($existing !== null) {
                     return $this->assertReusableMapping($existing, $definition);
                 }
 
-                // If there is no subject mapping, treat this as a possible random
-                // identifier collision and retry. Non-collision database failures
-                // will still surface after the bounded retry budget.
+                // No mapping means the collision was likely on the random protocol
+                // ID; generate a fresh UUID and retry within the bounded budget.
                 if ($attempt === self::MAX_ALLOCATION_ATTEMPTS) {
                     throw $exception;
                 }
@@ -231,18 +238,37 @@ class ProtocolIdentifierService
         $expectedModel = $definition['model'];
 
         if (! $subject instanceof $expectedModel) {
-            throw new \InvalidArgumentException(
+            throw new \\InvalidArgumentException(
                 'The supplied model does not match the configured protocol identifier subject type.'
             );
         }
 
-        if (! $subject->exists || ! is_numeric($subject->getKey()) || (int) $subject->getKey() <= 0) {
-            throw new \InvalidArgumentException(
+        $key = $subject->getKey();
+        $isPositiveIntegerKey = is_int($key)
+            ? $key > 0
+            : is_string($key)
+                && preg_match('/\\A[1-9][0-9]*\\z/D', $key) === 1
+                && filter_var($key, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
+
+        if (! $subject->exists || ! $isPositiveIntegerKey) {
+            throw new \\InvalidArgumentException(
                 'A persisted subject with a positive integer primary key is required.'
             );
         }
 
-        return (int) $subject->getKey();
+        return (int) $key;
+    }
+
+    private function isUniqueConstraintViolation(QueryException $exception): bool
+    {
+        $errorInfo = $exception->errorInfo ?? [];
+        $sqlState = (string) ($errorInfo[0] ?? $exception->getCode());
+        $driverCode = isset($errorInfo[1]) ? (int) $errorInfo[1] : null;
+
+        return $sqlState === '23505'
+            || ($sqlState === '23000' && in_array($driverCode, [19, 1062], true))
+            || ($sqlState === '23000'
+                && str_contains(strtolower($exception->getMessage()), 'unique constraint'));
     }
 
     /**
