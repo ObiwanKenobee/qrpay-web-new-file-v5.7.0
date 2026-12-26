@@ -79,6 +79,7 @@ The M043 design baseline specifies the read-only audit, sanitized dry-run report
 - [M043 engineering design](../../engineering/M043-registry-integrity-audit-and-backfill-dry-run.md)
 - [Versioned aggregate report JSON Schema](registry-audit-report.schema.json)
 - [Synthetic example report](examples/registry-audit-report.example.json)
+- [Invalid report fixtures](invalid/): wrong subject/object mapping, missing configured subject, and attempted raw protocol-ID disclosure.
 
 The report is aggregate-only and excludes protocol ID values, local database keys, personal data, scan tokens, evidence payloads and raw SQL/exception details. The fixture is synthetic, not a live audit result.
 
