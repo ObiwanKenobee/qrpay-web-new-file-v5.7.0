@@ -104,6 +104,27 @@ class ProtocolIdentifierServiceTest extends TestCase
         $this->assertDatabaseCount('sanctum_scan_protocol_identifiers', 1);
     }
 
+    public function test_subject_primary_key_must_be_a_positive_integer(): void
+    {
+        $service = new ProtocolIdentifierService();
+
+        foreach (['1.5', '1e2', 0, -1] as $invalidKey) {
+            $resource = new SanctumScanResource();
+            $resource->exists = true;
+            $resource->setAttribute($resource->getKeyName(), $invalidKey);
+
+            try {
+                $service->issueFor($resource, 'economic_resource');
+                $this->fail('A non-positive or non-integer subject key must be rejected.');
+            } catch (\\InvalidArgumentException $exception) {
+                $this->assertStringContainsString(
+                    'positive integer primary key',
+                    $exception->getMessage()
+                );
+            }
+        }
+    }
+
     public function test_user_and_merchant_accounts_with_the_same_local_id_receive_distinct_participant_ids(): void
     {
         DB::table('users')->insert(['id' => 7]);
