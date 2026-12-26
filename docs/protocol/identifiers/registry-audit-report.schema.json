@@ -156,7 +156,9 @@
         "orphaned_retired_rows",
         "unresolvable_active_rows",
         "protocol_id_unique_constraint",
-        "subject_pair_unique_constraint"
+        "subject_pair_unique_constraint",
+        "non_positive_subject_id_rows",
+        "invalid_retirement_state_rows"
       ],
       "properties": {
         "table_present": {
@@ -227,6 +229,14 @@
             "unknown",
             "not_applicable"
           ]
+        },
+        "non_positive_subject_id_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_retirement_state_rows": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -256,7 +266,9 @@
           "orphaned_retired_mapping_count",
           "unresolvable_active_mapping_count",
           "object_type_mismatch_count",
-          "malformed_protocol_id_count"
+          "malformed_protocol_id_count",
+          "non_positive_subject_id_count",
+          "invalid_retirement_state_count"
         ],
         "properties": {
           "subject_code": {
@@ -365,6 +377,14 @@
           "malformed_protocol_id_count": {
             "type": "integer",
             "minimum": 0
+          },
+          "non_positive_subject_id_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid_retirement_state_count": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
@@ -409,7 +429,9 @@
               "ci_verification_unavailable",
               "ci_verification_failed",
               "database_driver_unsupported",
-              "source_scope_mismatch"
+              "source_scope_mismatch",
+              "non_positive_subject_id",
+              "invalid_retirement_state"
             ]
           },
           "severity": {
