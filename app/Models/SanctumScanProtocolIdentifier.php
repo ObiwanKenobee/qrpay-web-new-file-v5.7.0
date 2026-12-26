@@ -37,8 +37,19 @@ class SanctumScanProtocolIdentifier extends Model
                 throw new LogicException('Protocol identifier subject type is not allowlisted for this object type.');
             }
 
-            if ((int) $identifier->subject_id <= 0) {
-                throw new LogicException('Protocol identifier subject IDs must be positive.');
+            $subjectId = $identifier->subject_id;
+            $isPositiveIntegerKey = is_int($subjectId)
+                ? $subjectId > 0
+                : is_string($subjectId)
+                    && preg_match('/\\A[1-9][0-9]*\\z/D', $subjectId) === 1
+                    && filter_var($subjectId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false;
+
+            if (! $isPositiveIntegerKey) {
+                throw new LogicException('Protocol identifier subject IDs must be positive integers.');
+            }
+
+            if ($identifier->retired_at !== null) {
+                throw new LogicException('Protocol identifier mappings must be created active and retired only once afterward.');
             }
         });
 
