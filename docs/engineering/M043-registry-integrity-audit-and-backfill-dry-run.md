@@ -114,9 +114,11 @@ Do not place database logic in the console command. The auditor and planner shou
 For every registry row:
 
 - `subject_type` must be one of the twelve configured codes.
+- `subject_id` must be a strictly positive integer; zero and any malformed/non-integer representation is a finding.
 - `object_type` must equal the configured object type for that code.
 - `protocol_id` must pass the strict UUIDv4 URN parser and its parsed type must equal `object_type`.
 - `retired_at = null` is active; non-null is retired. Retired mappings remain reserved and are never candidates for reissue.
+- A retirement timestamp earlier than the mapping's `created_at` is an invalid retirement state and blocks the affected mapping.
 - An active mapping whose physical source row is missing is an orphan and blocks the affected subject code.
 - A retired mapping whose physical source is missing is reported separately; it is not silently removed because retained history is expected.
 - A physical subject that exists but is not visible to the configured Eloquent query is a resolver-scope finding. Do not treat it as safely resolvable.
@@ -127,7 +129,7 @@ For every registry row:
 | Finding class | Severity | Default disposition |
 |---|---|---|
 | Missing registry or source table, invalid model config, unsupported connection | blocker | blocked |
-| Unknown subject code, unsupported type, malformed URN, URN/object type mismatch | error | blocked |
+| Unknown subject code, unsupported type, non-positive subject key, malformed URN, URN/object type mismatch, invalid retirement timestamp | error | blocked |
 | Duplicate mapping, active orphan, unresolved active subject, missing unique index | error | blocked |
 | Retired mapping | informational | retained; never reissued |
 | Retired mapping with missing source | warning | review; preserve historical mapping |
@@ -154,7 +156,7 @@ The versioned report contract is deliberately aggregate-only:
 - report version and report type;
 - start/end timestamps, duration, supported driver and connection topology;
 - ADR, schema, mainline and CI gate states;
-- registry row totals, active/retired totals, integrity counts and unique-index status;
+- registry row totals, active/retired totals, non-positive subject-key and invalid-retirement counts, integrity counts and unique-index status;
 - one aggregate row for each of the twelve subject codes;
 - controlled finding codes, severity, count, disposition and remediation;
 - dry-run structural candidate, blocked and excluded counts;
