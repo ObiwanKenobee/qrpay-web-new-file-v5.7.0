@@ -1,0 +1,16 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "independent_attestation",
+  "id": "attestation_example_002",
+  "evidence_id": "evidence_example_001",
+  "institution_id": "verifier_institution_example_001",
+  "verifier_id": "participant_verifier_example_001",
+  "evidence_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "verification_scope": "source_provenance",
+  "verification_method": "document_review",
+  "outcome": "verified",
+  "basis_summary": "The evidence was reviewed against the declared source records.",
+  "attested_at": "2026-12-21T10:00:00Z",
+  "recorded_at": "2026-12-21T10:00:03Z",
+  "source": "independently_attested"
+}
