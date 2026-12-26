@@ -123,7 +123,8 @@ Focused tests were added in `tests/Feature/SanctumScan/ProtocolIdentifierService
 - type mismatch rejection;
 - bounded retry after a duplicate random identifier;
 - immutable identity fields and no deletion/reuse;
-- positive-integer subject key validation;
+- positive-integer subject key validation at both service and model boundaries, including decimal, exponent-form, zero and negative inputs;
+- refusal to create an already-retired mapping;
 - refusal to roll back a populated registry before DDL, plus the empty-registry rollback path.
 
 **Execution status:** The new tests have not been executed in this work session. The migration has not been run against an application database. GitHub Actions created CodeQL, ADR 0016 verification and Laravel CI runs for the PR head, but each failed before exposing any job steps; job records returned `steps: null` and the job-log endpoint returned `BlobNotFound`. Retrying failed jobs produced the same result. The same three workflow families also failed on `main` at commit `e8ddb44909dbbf868484d6f3955c4554bb848052` on 2026-12-02 (Sanctum Scan CI #29, CodeQL Advanced #17, ADR 0016 verification #480), with no job steps exposed. This predates the current integration PR and indicates a repository/account-level Actions execution problem, not a newly introduced PR workflow change. These runs provide neither a test pass nor diagnostic evidence of an application-code failure. The current branch is a content-port integration branch based on `main`; the PR remains draft pending actionable verification.
