@@ -34,7 +34,9 @@
     "orphaned_retired_rows": 0,
     "unresolvable_active_rows": 0,
     "protocol_id_unique_constraint": "present",
-    "subject_pair_unique_constraint": "present"
+    "subject_pair_unique_constraint": "present",
+    "non_positive_subject_id_rows": 0,
+    "invalid_retirement_state_rows": 0
   },
   "subjects": [
     {
@@ -55,7 +57,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "merchant_account",
@@ -75,7 +79,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "scan_reference",
@@ -95,7 +101,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "economic_resource",
@@ -115,7 +123,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "exchange_offer",
@@ -135,7 +145,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "exchange_event",
@@ -155,7 +167,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "resource_provenance_event",
@@ -175,7 +189,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "payment_evidence",
@@ -195,7 +211,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "dispute_evidence",
@@ -215,7 +233,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "exchange_dispute",
@@ -235,7 +255,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "independent_attestation",
@@ -255,7 +277,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     },
     {
       "subject_code": "verifier_institution",
@@ -275,7 +299,9 @@
       "orphaned_retired_mapping_count": 0,
       "unresolvable_active_mapping_count": 0,
       "object_type_mismatch_count": 0,
-      "malformed_protocol_id_count": 0
+      "malformed_protocol_id_count": 0,
+      "non_positive_subject_id_count": 0,
+      "invalid_retirement_state_count": 0
     }
   ],
   "findings": [
@@ -305,7 +331,7 @@
     }
   ],
   "dry_run": {
-    "planner_executed": true,
+    "planner_executed": false,
     "structurally_mappable_unmapped_count": 0,
     "blocked_candidate_count": 0,
     "excluded_unmapped_count": 0,
