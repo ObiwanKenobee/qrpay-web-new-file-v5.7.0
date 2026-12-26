@@ -88,5 +88,17 @@ echo "Validating M043 registry audit report contract..."
 ajv validate "${AJV_COMMON_ARGS[@]}" \
     -s "${ROOT_DIR}/docs/protocol/identifiers/registry-audit-report.schema.json" \
     -d "${ROOT_DIR}/docs/protocol/identifiers/examples/registry-audit-report.example.json"
+ajv test "${AJV_COMMON_ARGS[@]}" \
+    -s "${ROOT_DIR}/docs/protocol/identifiers/registry-audit-report.schema.json" \
+    -d "${ROOT_DIR}/docs/protocol/identifiers/invalid/registry-audit-report-wrong-object-type.json" \
+    --invalid
+ajv test "${AJV_COMMON_ARGS[@]}" \
+    -s "${ROOT_DIR}/docs/protocol/identifiers/registry-audit-report.schema.json" \
+    -d "${ROOT_DIR}/docs/protocol/identifiers/invalid/registry-audit-report-missing-subject.json" \
+    --invalid
+ajv test "${AJV_COMMON_ARGS[@]}" \
+    -s "${ROOT_DIR}/docs/protocol/identifiers/registry-audit-report.schema.json" \
+    -d "${ROOT_DIR}/docs/protocol/identifiers/invalid/registry-audit-report-raw-protocol-id.json" \
+    --invalid
 
 echo "Protocol schema conformance checks passed."
