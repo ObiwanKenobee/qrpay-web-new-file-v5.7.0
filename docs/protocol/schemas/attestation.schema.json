@@ -18,7 +18,8 @@
     "outcome",
     "basis_summary",
     "attested_at",
-    "recorded_at"
+    "recorded_at",
+    "source"
   ],
   "properties": {
     "protocol_version": {
