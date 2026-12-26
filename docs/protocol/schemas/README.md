@@ -74,7 +74,7 @@ npm install --global ajv-cli@5.0.0 ajv-formats@3.0.1
 bash tools/validate-protocol-schemas.sh
 ```
 
-The script compiles each core schema as Draft 2020-12, loads the shared definitions, enables the `date`, `date-time`, and `uri` format validators, validates all six positive examples, and checks that invalid fixtures are rejected. The same script runs in the `Protocol JSON Schema conformance` GitHub Actions job on every push and pull request.
+The script compiles each core schema as Draft 2020-12, loads the shared definitions, enables the `date`, `date-time`, and `uri` format validators, validates all nine positive examples, and checks that invalid fixtures are rejected. The same script runs in the `Protocol JSON Schema conformance` GitHub Actions job on every push and pull request.
 
 The provenance example validates the envelope shape and digest syntax; run the repository's offline provenance verifier for the digest and semantic consistency checks. Schema validation alone does not establish the digest's correctness.
 
