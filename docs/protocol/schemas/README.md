@@ -58,10 +58,10 @@ These checks validate a current-state projection. They do not prove that the und
 3. Amounts and quantities are decimal strings. Do not parse them into binary floating-point values for financial or quantity arithmetic.
 4. A resource origin or quantity with source `publisher_declared` remains a publisher declaration. A schema-valid object is not a verified real-world claim.
 5. An `exchange_offer` status describes the exchange workflow. It is separate from payment-evidence review and settlement-record state.
-6. An `evidence_record` describes a participant-submitted artifact. Platform reviews and institutional attestations are separate records and trust claims. The draft `attestation.schema.json` defines the institutional attestation projection; platform-admin evidence reviews remain attributed events (`evidence.reviewed`) and are not addressable review objects in v0.1.
+6. An `evidence_record` describes a participant-submitted artifact. Platform reviews and institutional attestations are separate records and trust claims. The draft `attestation.schema.json` defines the institutional attestation projection. The current Laravel platform-review flow writes an immutable private review row and an application exchange event named `dispute_evidence_reviewed`; this draft does not claim a canonical protocol mapping for that application event.
 7. The provenance manifest digest covers `data` only. A valid JSON Schema instance does not establish digest validity; consumers must run the provenance verifier or independently recompute the digest.
 8. No schema in this package authorises fund custody, payment execution, refunds, escrow, or provider settlement.
-9. The evidence record deliberately omits `review_refs[]`: the current protocol vocabulary has no typed review object. Do not mint review identifiers or invent a tenth object type. A future review object requires a separate protocol decision and schema.
+9. The evidence record deliberately omits `review_refs[]`: the current protocol vocabulary has no typed review object. Do not mint review identifiers or invent a tenth object type. The protocol event vocabulary includes `evidence.reviewed`, but the current Laravel event name is `dispute_evidence_reviewed` and its canonical mapping remains to be specified. A future addressable review object requires a separate protocol decision and schema.
 
 ## Validation
 
