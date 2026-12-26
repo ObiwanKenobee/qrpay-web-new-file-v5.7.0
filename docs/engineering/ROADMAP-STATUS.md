@@ -13,7 +13,15 @@ A clean integration branch, `integration/m039-m042-mainline-reconciliation`, has
 - The historic M042 branch was 62 commits ahead and 43 behind `main`; it is not merged wholesale.
 - Local test execution and GitHub Actions runner dispatch remain unverified. The Actions incident is tracked in #21 and #42; pre-runner failures are not application test results.
 
-**M043 follow-up:** build the read-only registry-integrity audit and non-mutating backfill dry-run specified in [issue #81](../../issues/81).
+**M043 follow-up:** implement the read-only registry-integrity audit and non-mutating backfill dry-run specified in [issue #81](../../issues/81), using the engineering design below.
+
+### M043 engineering schema — design baseline recorded 2026-12-26
+
+- Added [M043 engineering design](M043-registry-integrity-audit-and-backfill-dry-run.md), defining the allowlisted 12-subject audit, SQLite/MySQL read-only execution, integrity finding taxonomy, dry-run classification, privacy boundaries and verification plan.
+- Added the versioned [aggregate-only report JSON Schema](../protocol/identifiers/registry-audit-report.schema.json) and a synthetic [example report](../protocol/identifiers/examples/registry-audit-report.example.json).
+- This is a design and report-contract deliverable only. The Artisan command and database auditor have not been implemented or run. ADR 0024 and schema review remain open, PR #82 remains draft, and CI execution remains a prerequisite. No identifiers are generated and the feature flag remains false.
+
+
 
 ---
 
