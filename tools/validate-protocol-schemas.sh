@@ -83,4 +83,10 @@ expect_invalid exchange-offer exchange-offer-expired-after-acceptance
 echo "Validating Laravel exchange lifecycle event mapping..."
 python3 "${ROOT_DIR}/tools/validate-exchange-lifecycle-event-map.py"
 
+
+echo "Validating M043 registry audit report contract..."
+ajv validate "${AJV_COMMON_ARGS[@]}" \
+    -s "${ROOT_DIR}/docs/protocol/identifiers/registry-audit-report.schema.json" \
+    -d "${ROOT_DIR}/docs/protocol/identifiers/examples/registry-audit-report.example.json"
+
 echo "Protocol schema conformance checks passed."
