@@ -386,8 +386,456 @@
             "type": "integer",
             "minimum": 0
           }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "user_account"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "participant"
+                },
+                "source_table": {
+                  "const": "users"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "merchant_account"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "participant"
+                },
+                "source_table": {
+                  "const": "merchants"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "scan_reference"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "scan-reference"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_references"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "economic_resource"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "resource"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_resources"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_offer"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchanges"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_event"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange-event"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_events"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "resource_provenance_event"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange-event"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_provenance_events"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "payment_evidence"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "evidence"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_payment_evidence"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "dispute_evidence"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "evidence"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_dispute_evidence"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_dispute"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "dispute"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_disputes"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "independent_attestation"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "attestation"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_independent_attestations"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "verifier_institution"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "verifier-institution"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_verifier_institutions"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "user_account"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "merchant_account"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "scan_reference"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "economic_resource"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_offer"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_event"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "resource_provenance_event"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "payment_evidence"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "dispute_evidence"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_dispute"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "independent_attestation"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "verifier_institution"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
         }
-      }
+      ]
     },
     "findings": {
       "type": "array",
