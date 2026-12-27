@@ -33,6 +33,7 @@ The three application APIs are registered in RouteServiceProvider under the Lara
 - [Sanctum Scan exchange API](sanctum-scan-exchanges.md), [disputes API](sanctum-scan-disputes.md) and [private evidence API](sanctum-scan-evidence.md) — detailed protocol-domain request and lifecycle guides.
 - [M-DOC-004 milestone record](../engineering/M-DOC-004-api-and-integrations.md) — source inventory, validation and scope boundaries.
 - [M-DOC-005 milestone record](../engineering/M-DOC-005-api-contract-testing.md) — contract tests, exporter and CI artifact.
+- [M-DOC-006 milestone record](../engineering/M-DOC-006-qrpay-endpoint-contracts.md) — MySQL-backed QRPay token and hosted-checkout endpoint tests.
 
 ## Contract status
 

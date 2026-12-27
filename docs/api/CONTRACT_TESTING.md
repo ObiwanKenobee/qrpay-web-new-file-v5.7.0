@@ -36,7 +36,19 @@ composer check
 
 The composer check script runs conflict-marker checks, PHP syntax checks, Composer validation, dependency audit, the full PHPUnit suite and Pint against changed PHP files. The MySQL migration/concurrency job and protocol JSON Schema job remain separate CI gates.
 
-## 3. Route manifest exporter
+## 3. MySQL-backed QRPay endpoint tests
+
+Run the routed QRPay token and payment-request contract suite against a migrated MySQL database:
+
+~~~bash
+vendor/bin/phpunit tests/Feature/QrPayDeveloperApiContractTest.php
+~~~
+
+The current QRPay authentication controller uses MySQL `BINARY` expressions for exact client credential comparison. The test class therefore skips under SQLite, and the dedicated MySQL CI job runs it explicitly after migrations. This is intentional: SQLite is not treated as an equivalent test engine for this controller path.
+
+The suite covers sandbox token issuance and persistence, environment separation, case-sensitive credentials, bearer-token requirements, expired-token handling, payment request validation and hosted-checkout URL creation. It does not complete browser checkout, debit a wallet, authenticate provider callbacks or establish settlement.
+
+## 4. Route manifest exporter
 
 The repository includes tools/export-api-route-manifest.php. It boots the configured Laravel application and emits a deterministic JSON inventory for these route families:
 
@@ -71,7 +83,7 @@ The check mode exits non-zero when the file is missing or differs. A repository 
 
 The MySQL route-registry CI job exports the manifest after migrations and route-introspection seed data are prepared, then uploads it as the api-route-manifest workflow artifact. This gives reviewers a machine-readable view of the effective route declarations for that CI run.
 
-## 4. Contract boundaries and interpretation
+## 5. Contract boundaries and interpretation
 
 The manifest is a route inventory, not an OpenAPI document. It does not infer:
 
@@ -84,13 +96,13 @@ The manifest is a route inventory, not an OpenAPI document. It does not infer:
 
 The route contract test suite deliberately verifies the separate user, merchant and agent login and dashboard boundaries, the read-only public scan route, QRPay developer endpoint separation, and the session-protected admin Sanctum JSON surface.
 
-## 5. Middleware test limitation
+## 6. Middleware test limitation
 
 Tests/TestCase.php disables the application RateLimiter and Laravel ThrottleRequests middleware by default so unrelated feature tests are not tripped by request-per-minute limits. Therefore, the API route contract tests assert that throttle and authorization middleware are declared; they do not prove that a live throttle counter returns HTTP 429 or that a provider signature is valid.
 
 A test that needs to verify throttling must explicitly opt into the relevant middleware and use an isolated cache store/limiter key. Do not remove the shared middleware bypass globally without reviewing the impact on existing multi-step feature tests.
 
-## 6. Extending the contract suite
+## 7. Extending the contract suite
 
 When adding or changing an externally relevant route:
 
@@ -103,8 +115,8 @@ When adding or changing an externally relevant route:
 
 Do not add a guessed OpenAPI schema to make a route look complete. Request/response contracts should come from controller validation, serialisation code and executable assertions, then be maintained alongside implementation changes.
 
-## 7. Current scope and follow-on work
+## 8. Current scope and follow-on work
 
-M-DOC-005 adds route declaration tests and a deterministic manifest exporter. It does not add a universal API response envelope, provider webhook signature verification, a shared Idempotency-Key implementation or a complete OpenAPI specification.
+M-DOC-005 adds route declaration tests and a deterministic manifest exporter. M-DOC-006 adds MySQL-backed endpoint tests for the existing QRPay developer token and payment-request flow. These milestones do not add a universal API response envelope, provider webhook signature verification, a shared Idempotency-Key implementation or a complete OpenAPI specification.
 
 The next useful contract-testing increments are endpoint-level HTTP tests for QRPay payment request creation, role-scoped resource ownership and provider callback authenticity after their request/response behaviour and official provider test fixtures have been independently reviewed.
