@@ -136,7 +136,39 @@ This register does not approve:
 
 Each proposal requires a separate adoption record, architecture decision where boundaries change, licence/provenance review, security/privacy review, named operator and reproducible tests.
 
-## 10. Upstream sources and review notes
+
+## 11. Additional ecosystem candidates for a second research pass
+
+These projects broaden the scan into orchestration, analytics, communications, geographic routing, identity infrastructure and participatory governance. They are **watchlist candidates**, not part of the first recommended prototype stack. Their public project pages provide an initial capability/licence signal; exact releases, plugins, components and deployment obligations still require the full evaluation framework.
+
+| Resource | Capability | Potential relevance | Licence signal | Position |
+|---|---|---|---|---|
+| [Hyperswitch](https://github.com/juspay/hyperswitch) | Composable payment orchestration, provider connectivity, payouts, fraud, vaulting and reconciliation tooling. | Alternative to a custom multi-provider payment adapter when a complex payment-routing use case and eligible provider integrations exist. | Apache-2.0 at repository level; inspect subcomponents and connector terms. | **B / Compare with Zirzir.** Do not run two orchestration layers for one payment flow. Provider coverage, PCI scope and operational ownership are hard gates. |
+| [Apache Airflow](https://github.com/apache/airflow) | Workflow orchestration for scheduled and data-processing pipelines. | Batch imports, repeatable data-quality jobs and scheduled aggregate analytics. | Apache-2.0, with separately licensed subcomponents. | **C / Watch.** Not a transactional workflow engine for live exchange state machines. |
+| [Apache Superset](https://github.com/apache/superset) | Open-source business intelligence and dashboarding. | Internal aggregate economic dashboards for authorized analysts and partner teams. | Apache-2.0 project with third-party subcomponents. | **B / Evaluate only when analytics access control is designed.** Never connect it directly to unrestricted personal/evidence tables. |
+| [Metabase](https://github.com/metabase/metabase) | Business intelligence, query exploration and dashboards. | Lightweight internal analytics for pilot indicators and operational monitoring. | Open Source Edition is AGPL; enterprise features and embedding have separate commercial terms. | **B / Licence and privacy gate.** Compare with Superset; publish only carefully governed aggregate data. |
+| [RapidPro](https://github.com/rapidpro/rapidpro) | Visual system for building interactive messaging workflows. | Participant notifications, reminders, survey follow-up or community feedback where a lawful and consent-aware messaging programme exists. | AGPL-3.0. | **B / Partner-dependent.** Review messaging-provider charges, opt-in/opt-out, safeguarding, localization and network-use copyleft obligations. |
+| [Jasmin SMS Gateway](https://github.com/jookies/jasmin) | SMS gateway with SMPP/HTTP interfaces, routing, queuing and delivery reporting. | Messaging connectivity where an operator has direct SMS aggregator/SMPP relationships. | Apache-2.0 stated by upstream. | **C / Watch.** This is gateway infrastructure, not an SMS provider or a participant consent system. |
+| [QGIS](https://github.com/qgis/QGIS) | Desktop GIS for spatial analysis, editing, cartography and geodata management. | Analysts and local partners prepare, inspect and validate field maps and spatial datasets. | GPL-2.0-or-later. | **C / Reference tool.** Useful for analyst workflows; not a hosted GIS backend. |
+| [GeoServer](https://github.com/geoserver/geoserver) | Server for publishing geospatial data through interoperable OGC services. | Serve approved map layers to authorized Atlas/Sanctum clients or partner GIS tools. | GPL-2.0 with a stated exception for specified Eclipse libraries; inspect complete notice and dependencies. | **B / Defer.** Requires a defined publishing and access-control model. |
+| [OSRM](https://github.com/Project-OSRM/osrm-backend) | Routing engine built on OpenStreetMap road data. | Market-access distances, route-time estimates, logistics and field-team route analysis. | BSD-2-Clause. | **B / Depends on validated road data.** Routing estimates are not proof of actual travel or delivery. |
+| [Valhalla](https://github.com/valhalla/valhalla) | Routing and navigation engine for OpenStreetMap data, including multimodal routing capabilities. | Alternative to OSRM where routing profiles, costing and multimodal behavior better fit a specific field or logistics problem. | MIT for project source; embedded OSM sample data retains ODbL terms. | **B / Compare with OSRM.** Select one engine only after local coverage and route-quality tests. |
+| [Decidim](https://github.com/decidim/decidim) | Participatory democracy and civic engagement framework. | Community proposal, consultation and participatory budget workflows around shared projects. | AGPL-3.0. | **B / Governance partner-dependent.** Explore only with an accountable convenor, accessible participation process and clear authority for decisions. |
+| [MOSIP](https://github.com/mosip) | Modular open-source foundational digital identity platform designed for national-scale identity ecosystems. | Interoperability reference or institutional integration where a government-approved digital identity programme is an actual partner requirement. | Core repositories are generally MPL-2.0; reference modules can use MIT. Check each repository. | **C / Watch.** Not a drop-in KYC library and not a justification for centralized identity collection. |
+| [DHIS2](https://github.com/dhis2) | Configurable data platform used for health and other sector information systems, with APIs and analytics. | Potential interoperability with an authorized health or community-service institution, where the programme needs it. | BSD-3-Clause for core software. | **C / Sector-specific.** Keep health-related information out of Sanctum Scan unless a distinct lawful partner purpose, governance model and privacy review exist. |
+
+### How these candidates fit
+
+- **Payment orchestration:** Hyperswitch and Zirzir are alternatives to compare, not layers to automatically combine. Mojaloop is a different, scheme-level institutional concern.
+- **Analytics:** Superset and Metabase belong behind access-controlled data products or aggregate views, not directly over raw evidence or participant identity tables.
+- **Messaging:** RapidPro and Jasmin can support different parts of messaging operations. Neither replaces consent management, safeguarding, message templates, delivery policies or local provider contracts.
+- **Geospatial:** QGIS is primarily an analyst desktop tool; GeoServer publishes approved layers; OSRM and Valhalla calculate routes. They solve different problems and should not be deployed as one bundle.
+- **Civic participation:** Decidim can support structured participation, but the software does not determine who has legitimate authority to make a community decision.
+- **National/sectoral infrastructure:** MOSIP and DHIS2 require institutional context and data-governance agreements; they are not general-purpose Sanctum Scan dependencies.
+
+This extension is not an exhaustive inventory of all open-source projects. It is a second-pass shortlist of adjacent systems that should be considered only where a specific workflow justifies them.
+
+## 12. Upstream sources and review notes
 
 The entries link directly to upstream project repositories or official documentation. Initial licence and capability signals were checked against the linked upstream sources on 2026-12-27, including:
 
@@ -154,6 +186,8 @@ The entries link directly to upstream project repositories or official documenta
 - [Open Food Facts API](https://openfoodfacts.github.io/openfoodfacts-server/api/).
 - [ODK Central](https://github.com/getodk/central) and [ODK Collect](https://github.com/getodk/collect).
 - [HOT Tasking Manager licensing](https://docs.hotosm.org/dev-guide/repo-management/licensing/).
+- [Hyperswitch](https://github.com/juspay/hyperswitch), [Apache Airflow](https://github.com/apache/airflow), [Apache Superset](https://github.com/apache/superset), [Metabase licensing](https://www.metabase.com/license), [RapidPro](https://github.com/rapidpro/rapidpro), and [Jasmin](https://github.com/jookies/jasmin).
+- [QGIS](https://github.com/qgis/QGIS), [GeoServer licensing](https://geoserver.org/license/), [OSRM](https://github.com/Project-OSRM/osrm-backend), [Valhalla](https://github.com/valhalla/valhalla), [Decidim](https://github.com/decidim/decidim), [MOSIP](https://github.com/mosip), and [DHIS2 licensing](https://dhis2.org/downloads/).
 - [GeoNode](https://github.com/GeoNode/geonode), [PostGIS](https://github.com/postgis/postgis) and [pgRouting](https://github.com/pgRouting/pgrouting).
 
 This is a point-in-time research snapshot. Upstream licensing, editions, supported providers, release status and project governance may change. Re-check before each adoption decision.
