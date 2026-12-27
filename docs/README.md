@@ -33,7 +33,8 @@ The M-DOC-002 product/domain set is a maintainer reference derived from the curr
 - [Repository README](../README.md) — project overview, protocol references and development entry point.
 - [Feature Map](../FEATURE_MAP.md) — capability inventory, actor journeys, state machines, feature-to-test links and explicit non-goals.
 - [Architecture Baseline](../ARCHITECTURE.md) — repository structure, runtime stack, route boundaries, domain services and principal flows.
-- **Glossary and Domain Model:** planned for M-DOC-002; no glossary is published yet.
+- [Domain Glossary](domain/GLOSSARY.md) — shared terms and evidence language.
+- [Domain Model](domain/DOMAIN_MODEL.md) — aggregates, relationships, state ownership and absent integration links.
 
 ## Protocol and interoperability
 
