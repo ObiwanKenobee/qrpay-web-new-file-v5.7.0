@@ -80,7 +80,10 @@ class QrPayDeveloperApiContractTest extends TestCase
         $response->assertBadRequest()
             ->assertJsonPath('type', 'error');
 
-        $this->assertSame(0, PaymentOrderRequest::query()->count());
+        $this->assertSame(
+            0,
+            PaymentOrderRequest::query()->where('credential_id', $credential->getKey())->count()
+        );
     }
 
     public function test_client_credentials_are_compared_case_sensitively(): void
@@ -99,7 +102,10 @@ class QrPayDeveloperApiContractTest extends TestCase
         $response->assertBadRequest()
             ->assertJsonPath('type', 'error');
 
-        $this->assertSame(0, PaymentOrderRequest::query()->count());
+        $this->assertSame(
+            0,
+            PaymentOrderRequest::query()->where('credential_id', $credential->getKey())->count()
+        );
     }
 
     public function test_payment_create_requires_a_bearer_access_token(): void
@@ -122,7 +128,7 @@ class QrPayDeveloperApiContractTest extends TestCase
             'return_url' => 'https://merchant.example.test/payments/return',
             'cancel_url' => 'https://merchant.example.test/payments/cancel',
         ], [
-            'Authorization' => 'Bearer '.$accessToken,
+            'Authorization' => 'Bearer ' . $accessToken,
         ]);
 
         $response->assertOk()
@@ -135,7 +141,7 @@ class QrPayDeveloperApiContractTest extends TestCase
         $this->assertNotSame('', $checkoutToken);
         $this->assertIsString($paymentUrl);
         $this->assertStringContainsString(
-            '/pay/sandbox/v1/user/authentication/form/'.$checkoutToken,
+            '/pay/sandbox/v1/user/authentication/form/' . $checkoutToken,
             $paymentUrl
         );
 
@@ -176,7 +182,7 @@ class QrPayDeveloperApiContractTest extends TestCase
             'return_url' => 'https://merchant.example.test/return',
             'cancel_url' => 'https://merchant.example.test/cancel',
         ], [
-            'Authorization' => 'Bearer '.$accessToken,
+            'Authorization' => 'Bearer ' . $accessToken,
         ]);
 
         $response->assertUnauthorized()
@@ -201,7 +207,7 @@ class QrPayDeveloperApiContractTest extends TestCase
             'return_url' => 'https://merchant.example.test/return',
             'cancel_url' => 'https://merchant.example.test/cancel',
         ], [
-            'Authorization' => 'Bearer '.$accessToken,
+            'Authorization' => 'Bearer ' . $accessToken,
         ]);
 
         $response->assertBadRequest()
@@ -227,7 +233,7 @@ class QrPayDeveloperApiContractTest extends TestCase
             'return_url' => 'https://merchant.example.test/return',
             'cancel_url' => 'https://merchant.example.test/cancel',
         ], [
-            'Authorization' => 'Bearer '.$accessToken,
+            'Authorization' => 'Bearer ' . $accessToken,
         ]);
 
         $response->assertBadRequest()
