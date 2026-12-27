@@ -122,6 +122,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Run QRPay developer API endpoint contracts
+        env:
+          APP_ENV: testing
+        run: vendor/bin/phpunit tests/Feature/QrPayDeveloperApiContractTest.php
+
       - name: Run offline provenance verifier unit tests
         env:
           APP_ENV: testing

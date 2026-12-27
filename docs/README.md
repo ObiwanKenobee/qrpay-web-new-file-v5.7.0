@@ -54,6 +54,7 @@ The financial documents describe the legacy QRPay implementation and a proposed 
 - [API contract testing](api/CONTRACT_TESTING.md) — route contract tests, deterministic route manifest and CI workflow artifact.
 - [M-DOC-004 milestone record](engineering/M-DOC-004-api-and-integrations.md) — reviewed sources and verification notes.
 - [M-DOC-005 milestone record](engineering/M-DOC-005-api-contract-testing.md) — contract tests and developer tooling.
+- [M-DOC-006 milestone record](engineering/M-DOC-006-qrpay-endpoint-contracts.md) — QRPay developer API endpoint contracts and MySQL test coverage.
 
 The M-DOC-004 catalogue is a route-level maintainer reference, not a complete OpenAPI contract. Exact endpoint schemas must be established through controller validation, response tests and maintained contract artefacts.
 
