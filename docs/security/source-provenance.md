@@ -1,36 +1,45 @@
 # Source Provenance and Redistribution Review
 
-## Current finding
+**Status:** Open review; not a legal conclusion
+**Last reviewed:** 2026-12-27
 
-The repository currently has no root `LICENSE` file. Its `composer.json` contains a `"license": "MIT"` metadata value, but that value is not sufficient by itself to establish the licensing status of every first-party file, inherited vendor file or third-party dependency.
+## Current repository licensing signals
 
-The repository contains several indicators that the current Laravel application has a pre-existing commercial product lineage:
+The root of the current repository contains a **LICENSE** file with Apache License, Version 2.0 text. GitHub's repository metadata also identifies the repository license as Apache-2.0.
 
-- The application configuration includes purchase-code and marketplace product-ID settings.
-- The environment template includes an external SDK API-key setting.
-- Composer declares `reachead/laravel-sdk` and an external Composer repository at `https://reachead.com/composer`.
-- The original README identified a QRPay release and included installation/update instructions.
+The Composer package metadata in **composer.json**, however, declares **MIT**. That metadata conflicts with the root license file and should be reconciled. The earlier statement in this document that the repository had no root LICENSE file is obsolete and has been corrected here.
 
-These findings are a source-provenance warning, not a legal conclusion about ownership or the exact terms of any purchase.
+These are repository-level signals, not a complete file-by-file provenance audit. Neither the presence of a root license file nor GitHub's license classification establishes that the repository maintainer owns, or is authorized to relicense, every inherited, vendor-supplied or third-party file in this codebase.
 
-## Required before relicensing or redistributing the full application
+## Inherited application provenance
 
-- [ ] Identify the upstream product/vendor and the applicable purchase or distribution agreement.
+The repository contains a substantial pre-existing Laravel QRPay application and indicators of a commercial product lineage, including purchase-code and marketplace product-ID settings, an external SDK API-key setting, the **reachead/laravel-sdk** package, and a custom Composer repository at **https://reachead.com/composer**.
+
+These observations warrant review. They are not a legal conclusion about the identity of the upstream vendor, the terms of any purchase, or the rights held by any particular contributor.
+
+Before representing the complete inherited application as freely redistributable, confirm the applicable upstream contract and the rights to modify, publicly host, redistribute and sublicense the inherited material.
+
+## Required review before relicensing or broad redistribution
+
+- [ ] Identify the upstream product/vendor, source acquisition history and applicable purchase or distribution agreement.
 - [ ] Confirm whether the agreement permits public source hosting, modification, redistribution and sublicensing.
-- [ ] Inventory first-party, vendor-supplied and generated files.
+- [ ] Inventory first-party, inherited, vendor-supplied, generated and third-party files.
 - [ ] Review dependency licenses and notices, including packages from custom Composer repositories.
 - [ ] Preserve required copyright notices and attribution.
-- [ ] Decide which newly authored Sanctum Scan components can be licensed independently.
-- [ ] Obtain legal review before adding a root license that purports to cover the entire repository.
+- [ ] Reconcile the root Apache-2.0 LICENSE file with the MIT value in composer.json and determine whether the package metadata should be corrected.
+- [ ] Identify which newly authored Sanctum Scan components can be licensed independently, with their source and authorship clearly recorded.
+- [ ] Obtain qualified legal review before making repository-wide licensing or redistribution claims.
 
-Until this review is complete, do not claim that the complete inherited application is MIT- or Apache-2.0-licensed merely because of Composer metadata or repository visibility.
+Until these questions are resolved, do not rely on the Composer metadata alone or claim that every inherited file is covered by a license the repository maintainer has authority to grant.
 
 ## Environment template hardening
 
-The previously committed `.env.example` contained a pre-generated Laravel `APP_KEY`. A shared example key must not be reused by deployments. The template now leaves `APP_KEY` blank so each installation must generate its own key.
+The environment template leaves **APP_KEY** blank so each installation must generate its own application key. A shared example key must never be reused by deployments.
 
-If any deployed environment used the published example key, treat it as exposed and plan a controlled key rotation. Laravel application-key rotation can invalidate sessions and affect encrypted application data; assess and back up the deployment before changing a live key.
+If any deployed environment used a previously published example key, treat it as exposed and plan a controlled key rotation. Laravel application-key rotation can invalidate sessions and affect encrypted application data; assess and back up the deployment before changing a live key.
+
+Secrets, provider credentials, signing keys, production payment references and customer records must not be committed to the repository, examples, issues or pull requests.
 
 ## Scope
 
-This file records repository observations and engineering safeguards. It is not legal advice and does not replace review of the applicable upstream contract or dependency licenses.
+This document records repository observations and engineering safeguards. It is not legal advice and does not replace review of the applicable upstream contract, copyright ownership, contributor rights or third-party dependency licenses.

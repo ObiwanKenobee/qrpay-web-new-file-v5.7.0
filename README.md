@@ -29,6 +29,10 @@ These protocol contracts are drafts for technical review. Current API and implem
 
 ---
 
+## Documentation navigation
+
+The documentation library is indexed in [docs/README.md](docs/README.md). Start with [Product Boundaries](docs/product/PRODUCT_BOUNDARIES.md) to distinguish the inherited QRPay application from the Sanctum Scan protocol, and [Financial Controls](docs/finance/FINANCIAL_CONTROLS.md) for the money-movement boundary and financial integrity requirements.
+
 ## Local development
 
 To run Sanctum Scan locally with XAMPP MySQL and verify the homepage, follow the [XAMPP local development guide](docs/LOCAL_DEVELOPMENT_XAMPP.md). The launcher is deliberately non-destructive: it never migrates or seeds a database automatically.
