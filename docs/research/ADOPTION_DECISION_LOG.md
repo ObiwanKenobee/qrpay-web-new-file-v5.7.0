@@ -40,6 +40,20 @@
 | pgRouting | Watch | Useful only after PostGIS and network-analysis requirements are justified. | Validated road network, routing use case, reproducible query performance and licence review. |
 | OpenStreetMap data | Watch / use under data terms | A practical basemap and geographic context source, subject to data quality and ODbL conditions. | Attribution, data use pattern, tile/service terms, local quality review and share-alike assessment. |
 
+| Hyperswitch | Watch / compare | Alternative payment orchestration stack; may overlap with Zirzir and current provider adapters. | Compare connector coverage, payment flows, PCI scope, provider contracts, idempotency, reconciliation, operational burden and Apache-2.0 subcomponent terms. |
+| Apache Airflow | Watch | Data-pipeline orchestration, not a real-time exchange state machine. | Define repeatable batch/data workflow, security and recovery needs before evaluation. |
+| Apache Superset | Watch | Potential BI platform for approved aggregate data. | Row/column access model, dashboard embedding, database permissions, data products, subcomponent notices and deployment cost. |
+| Metabase | Watch | Alternative BI platform with simple analyst workflows. | AGPL and embedding terms, sensitive-data access model, aggregate views and comparison with Superset. |
+| RapidPro | Watch / partner-dependent | Interactive participant messaging can be useful for feedback and reminders. | AGPL review, messaging provider contract, opt-in/out, safeguarding, language/localization and delivery costs. |
+| Jasmin | Watch | SMS gateway infrastructure where direct SMPP connectivity exists. | Named aggregator/SMPP partner, throughput tests, sender-ID rules, delivery reporting, abuse controls and operations. |
+| QGIS | Watch / analyst tooling | Useful for partner and analyst workflows to inspect and edit approved spatial data. | Dataset licence/attribution, data handling, analyst training and reproducible map production. |
+| GeoServer | Watch / defer | Potential publication server for approved geospatial layers. | Access-control design, deployment operations, GPL and exception review, dataset publication rules. |
+| OSRM | Watch | One possible routing engine for logistics and access analysis. | Local road-network completeness, route-quality benchmark, server resource needs and OSM data obligations. |
+| Valhalla | Watch / compare | Alternative routing engine with different costing/profile capabilities. | Same benchmark as OSRM; choose one only after field validation. |
+| Decidim | Watch / governance-dependent | Participatory proposal and consultation processes. | Community authority model, accessibility, moderation, data retention, AGPL review and operating partner. |
+| MOSIP | Watch / institutional only | Foundational national identity infrastructure for government-led contexts. | Government authority, identity policy, repository-by-repository licence inventory, privacy and interoperability mandate. |
+| DHIS2 | Watch / sector-specific | Possible institutional data exchange in health or another supported sector. | Explicit health/service partner, purpose limitation, privacy impact assessment and BSD-3-Clause/data governance review. |
+
 ## Initial sequencing recommendation
 
 1. Start with the **economic object and evidence model** already documented in the protocol, domain model and data dictionary.
