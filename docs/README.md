@@ -13,7 +13,7 @@ This directory documents two related but distinct things: an inherited Laravel Q
 |---|---|---|
 | New reader or institutional partner | [Product Boundaries](product/PRODUCT_BOUNDARIES.md) | [Repository README](../README.md), [Whitepaper](whitepapers/Sanctum_Scan_Whitepaper_v0.1.md) |
 | Developer | [Repository README](../README.md) | [Architecture baseline](../ARCHITECTURE.md), [Feature Map](../FEATURE_MAP.md), [Engineering Standards](../ENGINEERING_STANDARDS.md), [Local Development](LOCAL_DEVELOPMENT_XAMPP.md) |
-| Payment or finance reviewer | [Financial Controls](finance/FINANCIAL_CONTROLS.md) | [Architecture](../ARCHITECTURE.md), [Risk Register](engineering/RISK_REGISTER.md), settlement ADRs |
+| Payment or finance reviewer | [Financial Controls](finance/FINANCIAL_CONTROLS.md) | [Wallet and Transaction Architecture](finance/LEGACY_WALLET_AND_TRANSACTION_ARCHITECTURE.md), [Payment Lifecycle](finance/PAYMENT_LIFECYCLE.md), [Reconciliation and Reversals](finance/RECONCILIATION_AND_REVERSALS.md), [Ledger Gap Analysis](finance/LEDGER_GAP_ANALYSIS.md), [Risk Register](engineering/RISK_REGISTER.md) |
 | Protocol implementer | [Protocol Specification](protocol/SPECIFICATION.md) | [JSON Schema Package](protocol/schemas/README.md), [API guides](api/), [Protocol Roadmap](protocol/ROADMAP-v0.2.0.md) |
 | Security reviewer | [Security Policy](../SECURITY.md) | [Source Provenance](security/source-provenance.md), [Risk Register](engineering/RISK_REGISTER.md), [Testing Strategy](../TESTING_STRATEGY.md) |
 | Operator | [AWS Deployment](operations/aws-ec2-deployment.md) | [XAMPP Local Development](LOCAL_DEVELOPMENT_XAMPP.md), [Security Policy](../SECURITY.md) |
@@ -21,7 +21,7 @@ This directory documents two related but distinct things: an inherited Laravel Q
 
 ## Product and domain
 
-The M-DOC-002 product/domain set is a maintainer reference derived from the current models, migrations and routes. It is not a complete OpenAPI specification, regulatory interpretation or production-readiness certification.
+The M-DOC-002 product/domain set is a maintainer reference derived from current models, migrations and routes. The M-DOC-003 financial set is a maintainer reference derived from current wallet/transaction models, migrations, controllers and provider adapters. Neither is a complete OpenAPI specification, regulatory interpretation, accounting policy or production-readiness certification.
 
 - [Product Overview](product/PRODUCT_OVERVIEW.md) — project thesis, audiences, current scope, principles and explicit non-goals.
 - [Product Boundaries](product/PRODUCT_BOUNDARIES.md) — distinguishes the legacy QRPay application, the Sanctum Scan protocol module, and future integration responsibilities.
@@ -29,12 +29,18 @@ The M-DOC-002 product/domain set is a maintainer reference derived from the curr
 - [Domain Glossary](domain/GLOSSARY.md) — shared terms and evidence language.
 - [Domain Model](domain/DOMAIN_MODEL.md) — aggregates, relationships, state ownership and absent integration links.
 - [Data Dictionary](domain/DATA_DICTIONARY.md) — principal Sanctum Scan tables, important fields, constraints and data handling notes.
-- [Financial Controls](finance/FINANCIAL_CONTROLS.md) — states the current money-movement boundary, financial integrity requirements, known legacy risks and gates for any future financial integration.
+- [Financial Controls](finance/FINANCIAL_CONTROLS.md) — current money-movement boundary, financial integrity requirements, known legacy risks and release gates.
+- [Wallet and Transaction Architecture](finance/LEGACY_WALLET_AND_TRANSACTION_ARCHITECTURE.md) — legacy wallet tables, transaction rows, operational flows and accounting limitations.
+- [Payment Lifecycle](finance/PAYMENT_LIFECYCLE.md) — existing add-money, money-out, QR checkout, transfer, callback and refund patterns.
+- [Reconciliation and Reversals](finance/RECONCILIATION_AND_REVERSALS.md) — current gaps and target provider/bank reconciliation and exception procedures.
+- [Ledger Gap Analysis](finance/LEDGER_GAP_ANALYSIS.md) — target double-entry model, invariants and migration approach.
 - [Repository README](../README.md) — project overview, protocol references and development entry point.
 - [Feature Map](../FEATURE_MAP.md) — capability inventory, actor journeys, state machines, feature-to-test links and explicit non-goals.
 - [Architecture Baseline](../ARCHITECTURE.md) — repository structure, runtime stack, route boundaries, domain services and principal flows.
-- [Domain Glossary](domain/GLOSSARY.md) — shared terms and evidence language.
-- [Domain Model](domain/DOMAIN_MODEL.md) — aggregates, relationships, state ownership and absent integration links.
+
+## Financial architecture
+
+The financial documents describe the legacy QRPay implementation and a proposed future accounting/reconciliation architecture. The target ledger and reconciliation entities are design recommendations only; they are not implemented by this repository.
 
 ## Protocol and interoperability
 
