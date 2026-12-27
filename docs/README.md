@@ -42,6 +42,19 @@ The M-DOC-002 product/domain set is a maintainer reference derived from current 
 
 The financial documents describe the legacy QRPay implementation and a proposed future accounting/reconciliation architecture. The target ledger and reconciliation entities are design recommendations only; they are not implemented by this repository.
 
+
+## API and integrations
+
+- [API and integration index](api/README.md) — choose the correct application, protocol, admin, callback or developer API boundary.
+- [QRPay API catalogue](api/QRPay_API_CATALOGUE.md) — route families and base paths.
+- [Authentication and authorization](api/AUTHENTICATION_AND_AUTHORIZATION.md) — Passport guards, session access and role gates.
+- [Payment provider callbacks](api/PAYMENT_PROVIDER_CALLBACKS.md) — provider return routes, webhook risks and processing requirements.
+- [Errors, versioning and idempotency](api/ERRORS_VERSIONING_IDEMPOTENCY.md) — response conventions and retry/compatibility gaps.
+- [QRPay merchant developer API](api/QRPay_MERCHANT_DEVELOPER_API.md) — client credentials, temporary access tokens and hosted checkout.
+- [M-DOC-004 milestone record](engineering/M-DOC-004-api-and-integrations.md) — reviewed sources and verification notes.
+
+The M-DOC-004 catalogue is a route-level maintainer reference, not a complete OpenAPI contract. Exact endpoint schemas must be established through controller validation, response tests and maintained contract artefacts.
+
 ## Protocol and interoperability
 
 - [Protocol Specification](protocol/SPECIFICATION.md) — protocol actors, objects, lifecycle semantics, trust boundaries and conformance expectations. It is a draft, not a production certification.
