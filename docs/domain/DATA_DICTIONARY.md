@@ -284,14 +284,14 @@ Important fields: `prior_attestation_id`, optional `prior_revision_id`, `reasses
 **Model:** `SanctumScanAttestationAppeal`  
 **Purpose:** Immutable participant appeal of an attestation.
 
-Important fields: `attestation_id`, `evidence_id`, `exchange_id`, `appellant_guard`, `appellant_id`, `reason_code`, `statement`, `submitted_at`, `created_at`.
+Important fields: `attestation_id`, `evidence_id`, `exchange_id`, `appellant_guard`, `appellant_id`, `evidence_sha256`, `reason_code`, `statement`, `submitted_at`, `created_at`. The table has a uniqueness constraint for attestation plus appellant guard/ID and an exchange/time index.
 
 ### 6.11 `sanctum_scan_attestation_appeal_decisions`
 
 **Model:** `SanctumScanAttestationAppealDecision`  
 **Purpose:** Separate immutable administrator decision associated with an appeal.
 
-Important fields: `appeal_id`, `reviewed_by_admin_id`, decision/status and summary fields defined by the migration, `decided_at`, `created_at`.
+Important fields: `appeal_id`, `outcome`, `decision_summary`, `reviewed_by_admin_id`, `decided_at`, `created_at`. The appeal ID is unique in the decision table. The model rejects update and delete attempts.
 
 ## 7. Identity and settlement fields
 
