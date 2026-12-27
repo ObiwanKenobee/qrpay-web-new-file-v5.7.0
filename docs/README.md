@@ -26,7 +26,7 @@ This directory documents two related but distinct things: an inherited Laravel Q
 - [Repository README](../README.md) — project overview, protocol references and development entry point.
 - [Feature Map](../FEATURE_MAP.md) — capability inventory, actor journeys, state machines, feature-to-test links and explicit non-goals.
 - [Architecture Baseline](../ARCHITECTURE.md) — repository structure, runtime stack, route boundaries, domain services and principal flows.
-- [Glossary and Domain Model](domain/) — reserved for shared vocabulary and domain-object references; documents will be added as they are reviewed against code.
+- **Glossary and Domain Model:** planned for M-DOC-002; no glossary is published yet.
 
 ## Protocol and interoperability
 
