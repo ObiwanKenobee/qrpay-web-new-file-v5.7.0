@@ -116,6 +116,18 @@ The current JSON Schema identifier definition is intentionally broader than this
 
 The change MUST be versioned and tested. It MUST NOT silently reinterpret identifiers already issued by a published implementation. A migration plan must decide whether existing draft/example identifiers are replaced before external release or supported under an explicitly versioned compatibility profile.
 
+## Review follow-up — proposed disposition, not accepted
+
+A documentation follow-up on the integration review branch proposes the following treatment for the object-vocabulary gaps. These are review recommendations only; the ADR remains **Proposed** and none of the following authorizes identifier issuance.
+
+- Retain the nine object-type segments listed above as the v0.1 vocabulary.
+- Keep platform-admin evidence reviews outside the set of addressable v0.1 objects. The current Laravel flow writes an immutable private review row and application event `dispute_evidence_reviewed`; no canonical event mapping to protocol `evidence.reviewed` is claimed here. Do not assign a review identifier or add a tenth `review` segment without a separate ADR and schema.
+- Provide draft current-state/object schemas for `dispute`, `attestation`, and `verifier-institution`. Their protocol projections must use durable protocol references and must omit local integer IDs, administrator IDs, membership IDs, mandate IDs, private evidence, and internal storage locations.
+- Keep `economic_resource` as an event-subject alias for the `resource` identifier type, not as an identifier segment.
+- Keep `claim` out of the vocabulary until ADR 0025 and the claim persistence design are separately reviewed.
+
+The companion schemas remain draft contracts. They do not ratify ADR 0024, tighten the shared identifier format, change runtime API responses, or authorize any registry backfill. A schema-package version/compatibility review is still required before external release.
+
 ## Consequences and limitations
 
 If accepted, this decision provides a portable, non-secret, non-PII identifier shape that can be minted independently and mapped to current Laravel records without replacing their primary keys.

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:dispute",
+  "title": "Sanctum Scan Dispute",
+  "description": "A current-state projection of a bilateral dispute attached to one exchange. Participant statements and proposed resolutions remain declarations; the projection does not adjudicate facts or alter payment settlement. Internal database keys and administrator identifiers are not protocol fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "exchange_id",
+    "category",
+    "status",
+    "opened_by",
+    "opened_at"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "dispute"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "exchange_id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier",
+      "description": "Protocol identifier of the exchange, never its local integer primary key."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "non_delivery",
+        "quantity_mismatch",
+        "quality_concern",
+        "payment_question",
+        "terms_disagreement",
+        "other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "resolution_proposed",
+        "resolved",
+        "withdrawn"
+      ]
+    },
+    "opened_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "role"
+      ],
+      "properties": {
+        "participant_id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "buyer",
+            "merchant"
+          ]
+        }
+      }
+    },
+    "opened_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "resolution_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "proposed_by",
+        "proposed_at"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "proposed_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "participant_id",
+            "role"
+          ],
+          "properties": {
+            "participant_id": {
+              "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "merchant"
+              ]
+            }
+          }
+        },
+        "proposed_at": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+        }
+      }
+    },
+    "resolved_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "role"
+      ],
+      "properties": {
+        "participant_id": {
+          "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "buyer",
+            "merchant"
+          ]
+        }
+      }
+    },
+    "resolved_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "withdrawn_at": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/dateTime"
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "resolution_proposed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "resolution_proposal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "resolved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "resolution_proposal",
+          "resolved_by",
+          "resolved_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "withdrawn"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "withdrawn_at"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "open",
+              "resolution_proposed",
+              "withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "resolved_by"
+              ]
+            },
+            {
+              "required": [
+                "resolved_at"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "open",
+              "resolution_proposed",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "withdrawn_at"
+          ]
+        }
+      }
+    }
+  ]
+}

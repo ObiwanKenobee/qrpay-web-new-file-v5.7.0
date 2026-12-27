@@ -1,5 +1,30 @@
 # Roadmap Status — QRPay / Sanctum Scan
 
+## 2026-12-26 — M043 integration reconciliation
+
+A clean integration branch, `integration/m039-m042-mainline-reconciliation`, has been created from the current `main` head. This branch ports the reviewed M039–M042 file changes by content rather than merging the stale stacked branch history.
+
+- M039 adds exchange-offer state/timestamp invariants and positive/negative fixtures.
+- M040 adds the Laravel lifecycle event projection map and source/schema validator.
+- M041 adds the object inventory and stable-identifier readiness audit.
+- M042 adds the central registry, allocator/resolver, immutable mapping model and focused tests. The registry migration now refuses to drop populated mappings before DDL, with tests for both populated and empty rollback cases.
+- ADR 0024 remains Proposed. Identifier issuance remains default-off.
+- No backfill, model hooks, serializer, public endpoint or QR resolver integration is introduced.
+- The historic M042 branch was 62 commits ahead and 43 behind `main`; it is not merged wholesale.
+- Local test execution and GitHub Actions runner dispatch remain unverified. The Actions incident is tracked in #21 and #42; pre-runner failures are not application test results.
+
+**M043 follow-up:** implement the read-only registry-integrity audit and non-mutating backfill dry-run specified in [issue #81](../../issues/81), using the engineering design below.
+
+### M043 engineering schema — design baseline recorded 2026-12-26
+
+- Added [M043 engineering design](M043-registry-integrity-audit-and-backfill-dry-run.md), defining the allowlisted 12-subject audit, SQLite/MySQL read-only execution, integrity finding taxonomy, dry-run classification, privacy boundaries and verification plan.
+- Added the versioned [aggregate-only report JSON Schema](../protocol/identifiers/registry-audit-report.schema.json) and a synthetic [example report](../protocol/identifiers/examples/registry-audit-report.example.json).
+- This is a design and report-contract deliverable only. The Artisan command and database auditor have not been implemented or run. ADR 0024 and schema review remain open, PR #82 remains draft, and CI execution remains a prerequisite. No identifiers are generated and the feature flag remains false.
+
+
+
+---
+
 ## 2026-12-02 verification and consolidation update
 
 The following items supersede the older statement above that the first GitHub runner execution is merely pending.
@@ -22,7 +47,26 @@ The following items supersede the older statement above that the first GitHub ru
 
 See [M038 — Verification Recovery and PR Consolidation](M038-verification-recovery-and-pr-consolidation.md) for the recovery checklist and dependency-aware review order.
 
+
 ---
+
+## 2026-12-02 — M042 protocol identifier registry foundation
+
+**M042 — Protocol Identifier Registry Foundation** is implemented on the stacked M042 branch and now being ported by content to a clean integration branch; it is not yet integrated into main or verified.
+
+- Added the global `sanctum_scan_protocol_identifiers` registry migration with globally unique protocol IDs and unique stable-subject mappings.
+- Added strict type-qualified lowercase UUIDv4 URN validation for all nine proposed object types.
+- Added twelve allowlisted Laravel subject codes across participant, scan-reference, resource, exchange, event, evidence, dispute, attestation and verifier-institution models.
+- Added transaction-bound, idempotent allocation, fail-closed resolution, bounded collision retry and one-way retirement.
+- Added a default-off feature gate. No automatic creation hooks, backfill, serialization, endpoint exposure or schema tightening is included.
+
+ADR 0024 remains **Proposed**. The focused test suite has been authored but not executed; the migration has not been run. GitHub Actions remains unavailable, and no automated verification pass is claimed. Protocol version remains draft `0.1.0`.
+
+See [M042 engineering record](M042-protocol-identifier-registry-foundation.md).
+
+
+---
+
 
 **Date:** 2026-11-17
 **Branch:** `main` with M020 in progress on PR #25, M021 in progress on `sanctum-scan/m021-canonical-provenance-adrs`, and M022 in progress on `sanctum-scan/m022-genuine-settlement-concurrency`

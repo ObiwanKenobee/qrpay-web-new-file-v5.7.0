@@ -1,0 +1,131 @@
+{
+  "mapping_version": "0.1.0-draft",
+  "protocol_version": "0.1.0",
+  "scope": "exchange.lifecycle",
+  "reference_implementation": "Sanctum Scan Laravel application",
+  "status": "proposed",
+  "source_code_inventory": {
+    "glob": "app/**/*.php",
+    "recorder_call": "->record($exchange, '<literal-event-type>', ...)",
+    "included_event_type_prefixes": [
+      "offer_",
+      "dispatch_",
+      "receipt_"
+    ]
+  },
+  "field_projection": {
+    "event_id_source": "resolved_event_protocol_id",
+    "subject_type": "exchange",
+    "subject_id_source": "resolved_exchange_protocol_id",
+    "actor_id_source": "resolved_participant_protocol_id",
+    "description_source": "description",
+    "data_source": "event_data",
+    "omit_data_when_null": true,
+    "occurred_at_source": "occurred_at",
+    "recorded_at_source": "created_at",
+    "rule": "Do not synthesize occurred_at from created_at. Preserve null occurred_at; created_at is the platform record time."
+  },
+  "identifier_resolution": {
+    "requires_accepted_adr": "0024",
+    "fallback_to_internal_integer_ids": false,
+    "missing_mapping_behavior": "fail_closed",
+    "note": "Resolve durable event, exchange and participant protocol IDs only. Never stringify Laravel integer IDs or mint identifiers during serialization. System actors omit participant_id."
+  },
+  "declaration_class_mapping": [
+    {
+      "implementation_verification_status": "merchant_declared",
+      "protocol_claim_class": "participant_declared"
+    },
+    {
+      "implementation_verification_status": "buyer_declared",
+      "protocol_claim_class": "participant_declared"
+    },
+    {
+      "implementation_verification_status": "system_recorded",
+      "protocol_claim_class": "system_recorded"
+    }
+  ],
+  "events": [
+    {
+      "implementation_event_type": "offer_issued",
+      "protocol_event_type": "exchange.offer_issued",
+      "actor_guard": "merchant_api",
+      "implementation_verification_status": "merchant_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "merchant",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Merchant declares that the offer was created and sent to the named buyer."
+    },
+    {
+      "implementation_event_type": "offer_accepted",
+      "protocol_event_type": "exchange.accepted",
+      "actor_guard": "api",
+      "implementation_verification_status": "buyer_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "buyer",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Named buyer declares acceptance."
+    },
+    {
+      "implementation_event_type": "offer_declined",
+      "protocol_event_type": "exchange.declined",
+      "actor_guard": "api",
+      "implementation_verification_status": "buyer_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "buyer",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Named buyer declares refusal."
+    },
+    {
+      "implementation_event_type": "dispatch_declared",
+      "protocol_event_type": "exchange.dispatched",
+      "actor_guard": "merchant_api",
+      "implementation_verification_status": "merchant_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "merchant",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Merchant declares dispatch or availability; this is not independent logistics evidence."
+    },
+    {
+      "implementation_event_type": "receipt_confirmed",
+      "protocol_event_type": "exchange.received",
+      "actor_guard": "api",
+      "implementation_verification_status": "buyer_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "buyer",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Buyer declares receipt; this is not independent proof of delivery."
+    },
+    {
+      "implementation_event_type": "offer_cancelled",
+      "protocol_event_type": "exchange.cancelled",
+      "actor_guard": "merchant_api",
+      "implementation_verification_status": "merchant_declared",
+      "protocol_actor_type": "participant",
+      "protocol_actor_role": "merchant",
+      "protocol_claim_class": "participant_declared",
+      "meaning": "Merchant withdraws the offer before buyer acceptance."
+    },
+    {
+      "implementation_event_type": "offer_withdrawn",
+      "protocol_event_type": "exchange.cancelled",
+      "actor_guard": "system",
+      "implementation_verification_status": "system_recorded",
+      "protocol_actor_type": "system",
+      "protocol_actor_role": "system",
+      "protocol_claim_class": "system_recorded",
+      "meaning": "System withdraws an offer because the merchant or resource is no longer active. Preserve the system actor and description; do not relabel it as merchant action."
+    },
+    {
+      "implementation_event_type": "offer_expired",
+      "protocol_event_type": "exchange.expired",
+      "actor_guard": "system",
+      "implementation_verification_status": "system_recorded",
+      "protocol_actor_type": "system",
+      "protocol_actor_role": "system",
+      "protocol_claim_class": "system_recorded",
+      "meaning": "System records expiry before acceptance. expires_at is the deadline, not the event recorded time."
+    }
+  ],
+  "disclosure_boundary": "This mapping does not authorize public disclosure of event_data, commercial terms, participant identities or private context. Apply projection-specific authorization and data minimisation."
+}

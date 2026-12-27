@@ -1,0 +1,26 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "dispute",
+  "id": "dispute_resolved_example_001",
+  "exchange_id": "exchange_example_001",
+  "category": "quality_concern",
+  "status": "resolved",
+  "opened_by": {
+    "participant_id": "participant_buyer_example_001",
+    "role": "buyer"
+  },
+  "opened_at": "2026-12-20T08:00:00Z",
+  "resolution_proposal": {
+    "summary": "Both parties agreed to a documented replacement after inspection.",
+    "proposed_by": {
+      "participant_id": "participant_merchant_example_001",
+      "role": "merchant"
+    },
+    "proposed_at": "2026-12-20T12:00:00Z"
+  },
+  "resolved_by": {
+    "participant_id": "participant_buyer_example_001",
+    "role": "buyer"
+  },
+  "resolved_at": "2026-12-21T09:30:00Z"
+}

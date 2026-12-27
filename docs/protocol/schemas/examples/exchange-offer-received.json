@@ -1,0 +1,39 @@
+{
+  "protocol_version": "0.1.0",
+  "type": "exchange_offer",
+  "id": "exchange_2026_000041",
+  "resource_id": "resource_shangi_batch_2026_004",
+  "resource_snapshot": {
+    "id": "resource_shangi_batch_2026_004",
+    "resource_type": "agricultural_batch",
+    "display_name": "Shangi potato batch",
+    "reference_code": "RNG-SHG-2026-004"
+  },
+  "merchant": {
+    "id": "merchant_rongai_01",
+    "type": "merchant",
+    "display_name": "Rongai Produce Cooperative"
+  },
+  "buyer": {
+    "id": "buyer_nakuru_02",
+    "type": "individual",
+    "display_name": "Buyer Participant"
+  },
+  "quantity": {
+    "value": "100.0000",
+    "unit": "kg",
+    "source": "participant_declared"
+  },
+  "amount": {
+    "value": "25000.00",
+    "currency": "KES",
+    "basis": "total_for_agreed_quantity"
+  },
+  "terms": "Collect from the agreed local market point.",
+  "issued_at": "2026-12-02T09:00:00Z",
+  "expires_at": "2026-12-04T09:00:00Z",
+  "status": "received",
+  "accepted_at": "2026-12-02T10:00:00Z",
+  "dispatched_at": "2026-12-02T11:00:00Z",
+  "received_at": "2026-12-02T12:00:00Z"
+}

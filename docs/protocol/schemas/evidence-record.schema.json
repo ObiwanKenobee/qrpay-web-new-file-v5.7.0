@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sanctum-scan:schema:0.1.0:evidence-record",
   "title": "Sanctum Scan Evidence Record",
-  "description": "Immutable participant-submitted evidence metadata. This object does not contain file bytes or a public download URL and does not itself express a review decision.",
+  "description": "An immutable participant-submitted evidence metadata record. This object does not contain file bytes or a public download URL and does not itself express a platform review decision or independent attestation. The current platform-admin evidence review is a separate private application record; v0.1 does not define a separately addressable review object.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -123,13 +123,6 @@
           "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/sha256"
         }
       }
-    },
-    "review_refs": {
-      "type": "array",
-      "items": {
-        "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
-      },
-      "uniqueItems": true
     },
     "attestation_refs": {
       "type": "array",

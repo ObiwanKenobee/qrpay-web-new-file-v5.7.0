@@ -1,0 +1,1086 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:engineering:m043-registry-audit-report:1.0.0",
+  "title": "Sanctum Scan M043 Registry Integrity Audit Report",
+  "description": "Sanitized aggregate-only report for the read-only protocol identifier registry audit and non-mutating backfill dry-run. This is an engineering report, not a protocol object and not authorization to issue identifiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "report_type",
+    "example_only",
+    "run",
+    "gates",
+    "registry",
+    "subjects",
+    "findings",
+    "dry_run",
+    "mutation_check",
+    "summary"
+  ],
+  "properties": {
+    "report_version": {
+      "const": "1.0.0"
+    },
+    "report_type": {
+      "const": "sanctum_scan_protocol_identifier_registry_audit"
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at",
+        "completed_at",
+        "duration_ms",
+        "database_driver",
+        "connection_topology",
+        "audit_build"
+      ],
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "database_driver": {
+          "type": "string",
+          "enum": [
+            "mysql",
+            "sqlite",
+            "unsupported"
+          ]
+        },
+        "connection_topology": {
+          "type": "string",
+          "enum": [
+            "single_connection",
+            "multiple_connections",
+            "unknown"
+          ]
+        },
+        "audit_build": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._+-]{1,64}$"
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adr_0024_status",
+        "schema_contract_status",
+        "mainline_reconciliation_status",
+        "required_ci_status",
+        "issuance_enabled",
+        "production_write_authorized",
+        "overall_status"
+      ],
+      "properties": {
+        "adr_0024_status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "accepted",
+            "revised",
+            "unknown"
+          ]
+        },
+        "schema_contract_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "accepted",
+            "revised",
+            "unknown"
+          ]
+        },
+        "mainline_reconciliation_status": {
+          "type": "string",
+          "enum": [
+            "review_pending",
+            "reconciled",
+            "unknown"
+          ]
+        },
+        "required_ci_status": {
+          "type": "string",
+          "enum": [
+            "not_run",
+            "unavailable",
+            "failed",
+            "passed"
+          ]
+        },
+        "issuance_enabled": {
+          "const": false
+        },
+        "production_write_authorized": {
+          "const": false
+        },
+        "overall_status": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "review_required",
+            "preconditions_met"
+          ]
+        }
+      }
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table_present",
+        "row_count",
+        "active_row_count",
+        "retired_row_count",
+        "duplicate_protocol_id_groups",
+        "duplicate_subject_mapping_groups",
+        "unknown_subject_code_rows",
+        "unsupported_object_type_rows",
+        "malformed_protocol_id_rows",
+        "urn_object_type_mismatch_rows",
+        "orphaned_active_rows",
+        "orphaned_retired_rows",
+        "unresolvable_active_rows",
+        "protocol_id_unique_constraint",
+        "subject_pair_unique_constraint",
+        "non_positive_subject_id_rows",
+        "invalid_retirement_state_rows"
+      ],
+      "properties": {
+        "table_present": {
+          "type": "boolean"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retired_row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_protocol_id_groups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_subject_mapping_groups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_subject_code_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_object_type_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "malformed_protocol_id_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "urn_object_type_mismatch_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orphaned_active_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orphaned_retired_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolvable_active_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "protocol_id_unique_constraint": {
+          "type": "string",
+          "enum": [
+            "present",
+            "missing",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "subject_pair_unique_constraint": {
+          "type": "string",
+          "enum": [
+            "present",
+            "missing",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "non_positive_subject_id_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_retirement_state_rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "description": "Exactly one aggregate row for each configured subject code. Order is stable and follows the configuration allowlist.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_code",
+          "object_type",
+          "source_table",
+          "source_table_present",
+          "source_row_count",
+          "resolver_visible_row_count",
+          "mapping_count",
+          "active_mapping_count",
+          "retired_mapping_count",
+          "unmapped_source_count",
+          "structurally_mappable_unmapped_count",
+          "blocked_candidate_count",
+          "excluded_unmapped_count",
+          "orphaned_active_mapping_count",
+          "orphaned_retired_mapping_count",
+          "unresolvable_active_mapping_count",
+          "object_type_mismatch_count",
+          "malformed_protocol_id_count",
+          "non_positive_subject_id_count",
+          "invalid_retirement_state_count"
+        ],
+        "properties": {
+          "subject_code": {
+            "type": "string",
+            "enum": [
+              "user_account",
+              "merchant_account",
+              "scan_reference",
+              "economic_resource",
+              "exchange_offer",
+              "exchange_event",
+              "resource_provenance_event",
+              "payment_evidence",
+              "dispute_evidence",
+              "exchange_dispute",
+              "independent_attestation",
+              "verifier_institution"
+            ]
+          },
+          "object_type": {
+            "type": "string",
+            "enum": [
+              "participant",
+              "scan-reference",
+              "resource",
+              "exchange",
+              "exchange-event",
+              "evidence",
+              "dispute",
+              "attestation",
+              "verifier-institution"
+            ]
+          },
+          "source_table": {
+            "type": "string",
+            "enum": [
+              "users",
+              "merchants",
+              "sanctum_scan_references",
+              "sanctum_scan_resources",
+              "sanctum_scan_exchanges",
+              "sanctum_scan_exchange_events",
+              "sanctum_scan_provenance_events",
+              "sanctum_scan_exchange_payment_evidence",
+              "sanctum_scan_exchange_dispute_evidence",
+              "sanctum_scan_exchange_disputes",
+              "sanctum_scan_independent_attestations",
+              "sanctum_scan_verifier_institutions"
+            ]
+          },
+          "source_table_present": {
+            "type": "boolean"
+          },
+          "source_row_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resolver_visible_row_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active_mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "retired_mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unmapped_source_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "structurally_mappable_unmapped_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked_candidate_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded_unmapped_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orphaned_active_mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orphaned_retired_mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unresolvable_active_mapping_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "object_type_mismatch_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "malformed_protocol_id_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "non_positive_subject_id_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid_retirement_state_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "user_account"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "participant"
+                },
+                "source_table": {
+                  "const": "users"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "merchant_account"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "participant"
+                },
+                "source_table": {
+                  "const": "merchants"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "scan_reference"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "scan-reference"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_references"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "economic_resource"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "resource"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_resources"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_offer"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchanges"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_event"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange-event"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_events"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "resource_provenance_event"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "exchange-event"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_provenance_events"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "payment_evidence"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "evidence"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_payment_evidence"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "dispute_evidence"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "evidence"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_dispute_evidence"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "exchange_dispute"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "dispute"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_exchange_disputes"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "independent_attestation"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "attestation"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_independent_attestations"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "subject_code": {
+                  "const": "verifier_institution"
+                }
+              },
+              "required": [
+                "subject_code"
+              ]
+            },
+            "then": {
+              "properties": {
+                "object_type": {
+                  "const": "verifier-institution"
+                },
+                "source_table": {
+                  "const": "sanctum_scan_verifier_institutions"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "user_account"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "merchant_account"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "scan_reference"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "economic_resource"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_offer"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_event"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "resource_provenance_event"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "payment_evidence"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "dispute_evidence"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "exchange_dispute"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "independent_attestation"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "subject_code": {
+                "const": "verifier_institution"
+              }
+            },
+            "required": [
+              "subject_code"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "subject_code",
+          "count",
+          "disposition",
+          "remediation"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "registry_table_missing",
+              "source_table_missing",
+              "subject_model_invalid",
+              "subject_connection_mismatch",
+              "unknown_subject_code",
+              "unsupported_object_type",
+              "malformed_protocol_id",
+              "urn_object_type_mismatch",
+              "duplicate_protocol_id",
+              "duplicate_subject_mapping",
+              "orphaned_active_mapping",
+              "orphaned_retired_mapping",
+              "unresolvable_active_mapping",
+              "retired_mapping_present",
+              "missing_protocol_id_unique_constraint",
+              "missing_subject_pair_unique_constraint",
+              "issuance_flag_enabled",
+              "adr_0024_not_accepted",
+              "schema_contract_review_pending",
+              "mainline_reconciliation_pending",
+              "ci_verification_unavailable",
+              "ci_verification_failed",
+              "database_driver_unsupported",
+              "source_scope_mismatch",
+              "non_positive_subject_id",
+              "invalid_retirement_state"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "error",
+              "blocker"
+            ]
+          },
+          "subject_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user_account",
+                  "merchant_account",
+                  "scan_reference",
+                  "economic_resource",
+                  "exchange_offer",
+                  "exchange_event",
+                  "resource_provenance_event",
+                  "payment_evidence",
+                  "dispute_evidence",
+                  "exchange_dispute",
+                  "independent_attestation",
+                  "verifier_institution"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "informational",
+              "review_required",
+              "excluded",
+              "blocked"
+            ]
+          },
+          "remediation": {
+            "type": "string",
+            "enum": [
+              "none",
+              "review_adr_0024",
+              "review_schema_contracts",
+              "reconcile_integration_branch",
+              "restore_ci_execution",
+              "review_subject_configuration",
+              "restore_database_constraints",
+              "investigate_registry_integrity",
+              "review_source_model_scope",
+              "block_identifier_rollout"
+            ]
+          }
+        }
+      }
+    },
+    "dry_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planner_executed",
+        "structurally_mappable_unmapped_count",
+        "blocked_candidate_count",
+        "excluded_unmapped_count",
+        "allocation_authorized",
+        "backfill_executed",
+        "protocol_identifiers_generated",
+        "registry_rows_inserted",
+        "registry_rows_updated",
+        "registry_rows_deleted"
+      ],
+      "properties": {
+        "planner_executed": {
+          "type": "boolean"
+        },
+        "structurally_mappable_unmapped_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked_candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded_unmapped_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allocation_authorized": {
+          "const": false
+        },
+        "backfill_executed": {
+          "const": false
+        },
+        "protocol_identifiers_generated": {
+          "const": 0
+        },
+        "registry_rows_inserted": {
+          "const": 0
+        },
+        "registry_rows_updated": {
+          "const": 0
+        },
+        "registry_rows_deleted": {
+          "const": 0
+        }
+      }
+    },
+    "mutation_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_only_policy_enforced",
+        "database_write_statements_observed",
+        "protocol_id_generation_invocations",
+        "source_rows_modified",
+        "registry_rows_modified"
+      ],
+      "properties": {
+        "read_only_policy_enforced": {
+          "const": true
+        },
+        "database_write_statements_observed": {
+          "const": 0
+        },
+        "protocol_id_generation_invocations": {
+          "const": 0
+        },
+        "source_rows_modified": {
+          "const": 0
+        },
+        "registry_rows_modified": {
+          "const": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "configured_subject_count",
+        "source_row_count",
+        "registry_row_count",
+        "unmapped_source_count",
+        "structurally_mappable_unmapped_count",
+        "blocked_candidate_count",
+        "excluded_unmapped_count",
+        "finding_count"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "review_required",
+            "clean_read_only",
+            "incomplete"
+          ]
+        },
+        "configured_subject_count": {
+          "const": 12
+        },
+        "source_row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registry_row_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmapped_source_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "structurally_mappable_unmapped_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked_candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded_unmapped_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

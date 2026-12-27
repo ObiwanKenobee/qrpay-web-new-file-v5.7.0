@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sanctum-scan:schema:0.1.0:verifier-institution",
+  "title": "Sanctum Scan Verifier Institution",
+  "description": "A curated institutional registry profile. Registration references and websites are supplied metadata; their presence does not establish legal registration, accreditation, competence or current authority. Administrative creator IDs are not protocol fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "type",
+    "id",
+    "name",
+    "organization_type",
+    "country_code",
+    "status"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "0.1.0"
+    },
+    "type": {
+      "const": "verifier_institution"
+    },
+    "id": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/identifier"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "organization_type": {
+      "type": "string",
+      "enum": [
+        "public_agency",
+        "research_institute",
+        "inspection_body",
+        "cooperative",
+        "nonprofit",
+        "standards_body",
+        "other"
+      ]
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "Two-letter uppercase country-code syntax; this lexical check does not validate membership in an external country registry."
+    },
+    "registration_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "website": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "revoked"
+      ]
+    },
+    "extensions": {
+      "$ref": "urn:sanctum-scan:schema:0.1.0:common#/$defs/extensions"
+    }
+  }
+}
