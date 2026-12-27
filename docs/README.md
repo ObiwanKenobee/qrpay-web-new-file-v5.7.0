@@ -21,7 +21,14 @@ This directory documents two related but distinct things: an inherited Laravel Q
 
 ## Product and domain
 
+The M-DOC-002 product/domain set is a maintainer reference derived from the current models, migrations and routes. It is not a complete OpenAPI specification, regulatory interpretation or production-readiness certification.
+
+- [Product Overview](product/PRODUCT_OVERVIEW.md) — project thesis, audiences, current scope, principles and explicit non-goals.
 - [Product Boundaries](product/PRODUCT_BOUNDARIES.md) — distinguishes the legacy QRPay application, the Sanctum Scan protocol module, and future integration responsibilities.
+- [User Roles and Journeys](product/USER_ROLES_AND_JOURNEYS.md) — actor definitions, route-backed workflows and authorization context.
+- [Domain Glossary](domain/GLOSSARY.md) — shared terms and evidence language.
+- [Domain Model](domain/DOMAIN_MODEL.md) — aggregates, relationships, state ownership and absent integration links.
+- [Data Dictionary](domain/DATA_DICTIONARY.md) — principal Sanctum Scan tables, important fields, constraints and data handling notes.
 - [Financial Controls](finance/FINANCIAL_CONTROLS.md) — states the current money-movement boundary, financial integrity requirements, known legacy risks and gates for any future financial integration.
 - [Repository README](../README.md) — project overview, protocol references and development entry point.
 - [Feature Map](../FEATURE_MAP.md) — capability inventory, actor journeys, state machines, feature-to-test links and explicit non-goals.
