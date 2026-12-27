@@ -51,7 +51,7 @@ Move the M-DOC-004 API catalogue from a prose-only route inventory toward repeat
 
 ## Validation status
 
-The new tests and exporter have been added to the repository but were not executed in the authoring environment. The pull request CI is the required executable validation. Relative Markdown links and branch diff are checked before opening the PR. A green CI run is not assumed until GitHub reports it.
+The new tests and exporter have been added to the repository. PHP syntax checks for both new PHP files passed locally, but application tests and manifest generation have not completed. The first GitHub Actions attempt (run 52106217750) ended with startup_failure before any job was created; the workflow-run API returned no job records, so no PHPUnit, MySQL or protocol checks ran. The retry action was not available for that run. Relative Markdown links and branch diff are checked, but a green executable CI result is still required.
 
 ## Follow-on work
 
