@@ -52,7 +52,7 @@ class RouteRegistryTest extends TestCase
             'SanctumScanExchangeSettlementController@transition',
             $transition->getActionName()
         );
-        $this->assertNotNull($routes->getByName('sanctum.scan.public'));
+        $this->assertNotNull($routes->getByName('sanctum.scan.resolve'));
     }
 
 

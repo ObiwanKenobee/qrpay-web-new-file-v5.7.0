@@ -29,8 +29,10 @@ The three application APIs are registered in RouteServiceProvider under the Lara
 - [Payment provider callbacks](PAYMENT_PROVIDER_CALLBACKS.md) — current provider return/webhook routes, handler boundaries and verification gaps.
 - [Errors, versioning and idempotency](ERRORS_VERSIONING_IDEMPOTENCY.md) — observed response envelopes, throttling, compatibility and retry guidance.
 - [QRPay merchant developer API](QRPay_MERCHANT_DEVELOPER_API.md) — concrete client credential, temporary access-token and payment creation sequence.
+- [API contract testing](CONTRACT_TESTING.md) — PHPUnit commands, route declaration coverage and JSON route-manifest tooling.
 - [Sanctum Scan exchange API](sanctum-scan-exchanges.md), [disputes API](sanctum-scan-disputes.md) and [private evidence API](sanctum-scan-evidence.md) — detailed protocol-domain request and lifecycle guides.
 - [M-DOC-004 milestone record](../engineering/M-DOC-004-api-and-integrations.md) — source inventory, validation and scope boundaries.
+- [M-DOC-005 milestone record](../engineering/M-DOC-005-api-contract-testing.md) — contract tests, exporter and CI artifact.
 
 ## Contract status
 
