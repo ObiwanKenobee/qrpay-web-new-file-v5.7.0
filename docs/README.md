@@ -55,6 +55,16 @@ The financial documents describe the legacy QRPay implementation and a proposed 
 
 The M-DOC-004 catalogue is a route-level maintainer reference, not a complete OpenAPI contract. Exact endpoint schemas must be established through controller validation, response tests and maintained contract artefacts.
 
+## Open-source research and adoption
+
+- [Open-source ecosystem research](research/README.md) — candidate software, standards and datasets relevant to economic exchange, identity, finance, supply chains, field evidence and geospatial intelligence.
+- [Ecosystem register](research/OPEN_SOURCE_ECOSYSTEM_REGISTER.md) — curated resources, use cases, licence signals and preliminary fit.
+- [Resource evaluation framework](research/RESOURCE_EVALUATION_FRAMEWORK.md) — technical, security, operational, governance and licence hard gates.
+- [Adoption decision log](research/ADOPTION_DECISION_LOG.md) — provisional evaluation status and evidence required before adoption.
+- [M-DOC-005 milestone record](engineering/M-DOC-005-open-source-ecosystem-research.md) — scope and validation boundaries.
+
+These materials are research, not an approved software bill of materials or production integration plan. Verify exact upstream versions, licences, terms and security posture before adopting any component.
+
 ## Protocol and interoperability
 
 - [Protocol Specification](protocol/SPECIFICATION.md) — protocol actors, objects, lifecycle semantics, trust boundaries and conformance expectations. It is a draft, not a production certification.
