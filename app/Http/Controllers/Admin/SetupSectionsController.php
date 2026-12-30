@@ -10,19 +10,27 @@ use App\Models\Admin\Language;
 use App\Models\Admin\SiteSections;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Support\LocalizedContentMapper;
+use App\Services\LegacyMedia\PendingSiteSectionMediaReplacements;
+use App\Services\LegacyMedia\PendingBlogMediaReplacement;
+use App\Support\SiteSectionRegistry;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SetupSectionsController extends Controller
 {
     protected $languages;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly PendingSiteSectionMediaReplacements $mediaReplacements,
+        private readonly PendingBlogMediaReplacement $blogMediaReplacement
+    ) {
         $this->languages = Language::whereNot('code',LanguageConst::NOT_REMOVABLE)->get();
     }
 
@@ -32,151 +40,16 @@ class SetupSectionsController extends Controller
      * @param string $type
      * @return string
      */
-    public function section($slug,$type) {
-        $sections = [
-            'auth-section'    => [
-                'view'      => "authView",
-                'update'    => "authUpdate",
-            ],
-            'app-section'    => [
-                'view'      => "appView",
-                'update'    => "appUpdate",
-            ],
-            'agent-app'    => [
-                'view'      => "agentAppView",
-                'update'    => "agentAppUpdate",
-            ],
-            'merchant-app'    => [
-                'view'      => "merchantAppView",
-                'update'    => "merchantAppUpdate",
-            ],
-            'banner'    => [
-                'view'      => "bannerView",
-                'update'    => "bannerUpdate",
-            ],
-            'agent-section'    => [
-                'view'          => "agentSectionView",
-                'update'        => "agentSectionUpdate",
-                'itemStore'     => "agentSectionItemStore",
-                'itemUpdate'    => "agentSectionItemUpdate",
-                'itemDelete'    => "agentSectionItemDelete",
-            ],
-            'merchant-section'    => [
-                'view'      => "merchantView",
-                'update'    => "merchantUpdate",
-                'itemStore'     => "merchantItemStore",
-                'itemUpdate'    => "merchantItemUpdate",
-                'itemDelete'    => "merchantItemDelete",
-            ],
-            'developer-introduction'    => [
-                'view'      => "developerIntroView",
-                'update'    => "developerIntroUpdate"
-            ],
-            'banner-floting'  => [
-                'view'      => "bannerFlotingView",
-                'update'    => "bannerFlotingUpdate",
-                'itemStore'     => "bannerFlotingItemStore",
-                'itemUpdate'    => "bannerFlotingItemUpdate",
-                'itemDelete'    => "bannerFlotingItemDelete",
-            ],
-            'about-section'  => [
-                'view'      => "aboutView",
-                'update'    => "aboutUpdate",
-                'itemStore'     => "aboutItemStore",
-                'itemUpdate'    => "aboutItemUpdate",
-                'itemDelete'    => "aboutItemDelete",
-            ],
-            'pricing-section'  => [
-                'view'      => "pricingView",
-                'update'    => "pricingUpdate",
-            ],
-            'work-section'  => [
-                'view'      => "workView",
-                'update'    => "workUpdate",
-                'itemStore'     => "workItemStore",
-                'itemUpdate'    => "workItemUpdate",
-                'itemDelete'    => "workItemDelete",
-            ],
-            'security-section'  => [
-                'view'      => "securityView",
-                'update'    => "securityUpdate",
-                'itemStore'     => "securityItemStore",
-                'itemUpdate'    => "securityItemUpdate",
-                'itemDelete'    => "securityItemDelete",
-            ],
-            'overview-section'    => [
-                'view'      => "overviewView",
-                'update'    => "overviewUpdate",
-            ],
-            'why-choose-section'  => [
-                'view'      => "chooseView",
-                'update'    => "chooseUpdate",
-                'itemStore'     => "chooseItemStore",
-                'itemUpdate'    => "chooseItemUpdate",
-                'itemDelete'    => "chooseItemDelete",
-            ],
-            'brand-section'  => [
-                'view'          => "brandView",
-                'update'        => "brandUpdate",
-                'itemStore'     => "brandItemStore",
-                'itemUpdate'    => "brandItemUpdate",
-                'itemDelete'    => "brandItemDelete",
-            ],
-            'service-section'  => [
-                'view'      => "serviceView",
-                'update'    => "serviceUpdate",
-                'itemStore'     => "serviceItemStore",
-                'itemUpdate'    => "serviceItemUpdate",
-                'itemDelete'    => "serviceItemDelete",
-            ],
-            'faq-section'  => [
-                'view'      => "faqView",
-                'update'    => "faqUpdate",
-                'itemStore'     => "faqItemStore",
-                'itemUpdate'    => "faqItemUpdate",
-                'itemDelete'    => "faqItemDelete",
-            ],
-            'developer-faq'  => [
-                'view'      => "developerFaqView",
-                'update'    => "developerFaqUpdate",
-                'itemStore'     => "developerFaqItemStore",
-                'itemUpdate'    => "developerFaqItemUpdate",
-                'itemDelete'    => "developerFaqItemDelete",
-            ],
-            'testimonials-section'  => [
-                'view'      => "testimonialView",
-                'update'    => "testimonialUpdate",
-                'itemStore'     => "testimonialItemStore",
-                'itemUpdate'    => "testimonialItemUpdate",
-                'itemDelete'    => "testimonialItemDelete",
-            ],
-            'contact-us-section'  => [
-                'view'      => "contactView",
-                'update'    => "contactUpdate"
-            ],
-            'footer-section'  => [
-                'view'      => "footerView",
-                'update'    => "footerUpdate",
-                'itemStore'     => "footerItemStore",
-                'itemUpdate'    => "footerItemUpdate",
-                'itemDelete'    => "footerItemDelete",
-            ],
-            'category'    => [
-                'view'      => "categoryView",
-            ],
-            'blog-section'    => [
-                'view'      => "blogView",
-                'update'    => "blogUpdate",
-            ],
+    public function section($slug,$type)
+    {
+        $next_step = SiteSectionRegistry::resolve($slug, $type);
 
-        ];
+        if ($next_step === null) {
+            abort(404);
+        }
 
-        if(!array_key_exists($slug,$sections)) abort(404);
-        if(!isset($sections[$slug][$type])) abort(404);
-        $next_step = $sections[$slug][$type];
         return $next_step;
     }
-
     /**
      * Method for getting specific step based on incomming request
      * @param string $slug
@@ -300,7 +173,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -351,7 +226,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -401,7 +278,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -440,7 +319,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -489,7 +370,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -627,7 +510,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -764,7 +649,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -808,7 +695,9 @@ class SetupSectionsController extends Controller
 
         try{
             SiteSections::updateOrCreate(['key' => $slug],$update_data);
+            $this->mediaReplacements->commit();
         }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 
@@ -986,7 +875,9 @@ public function aboutUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -1155,7 +1046,9 @@ public function pricingUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2055,7 +1948,9 @@ public function brandItemStore(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2080,10 +1975,16 @@ public function brandItemUpdate(Request $request,$slug) {
     }
 
     try{
-        $section->update([
+        if (!$section->update([
             'value' => $section_values,
-        ]);
+        ])) {
+        $this->mediaReplacements->rollback();
+
+            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        }
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2191,7 +2092,9 @@ public function testimonialItemStore(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2234,10 +2137,16 @@ public function testimonialItemUpdate(Request $request,$slug) {
     }
 
     try{
-        $section->update([
+        if (!$section->update([
             'value' => $section_values,
-        ]);
+        ])) {
+        $this->mediaReplacements->rollback();
+
+            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        }
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+            $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2350,7 +2259,9 @@ public function  footerUpdate(Request $request,$slug) {
 
     try{
         SiteSections::updateOrCreate(['key' => $slug],$update_data);
+        $this->mediaReplacements->commit();
     }catch(Exception $e) {
+        $this->mediaReplacements->rollback();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2620,7 +2531,7 @@ public function blogUpdate(Request $request,$slug) {
 public function blogItemStore(Request $request){
     $validator = Validator::make($request->all(),[
         'category_id'      => 'required|integer',
-        'image'         => 'required|image|mimes:png,jpg,jpeg,svg,webp',
+        'image'             => 'required|image|mimes:png,jpg,jpeg,svg,webp',
     ]);
     $name_filed = [
         'name'     => "required|string",
@@ -2632,18 +2543,15 @@ public function blogItemStore(Request $request){
         'tags'     => "required|array",
     ];
 
-
     if($validator->fails()) {
         return back()->withErrors($validator)->withInput()->with('modal','blog-add');
     }
     $validated = $validator->validate();
 
     // Multiple language data set
-
     $language_wise_name = $this->contentValidate($request,$name_filed);
     $language_wise_details = $this->contentValidate($request,$details_filed);
     $language_wise_tags = $this->contentValidate($request,$tags_filed);
-
 
     $name_data['language'] = $language_wise_name;
     $details_data['language'] = $language_wise_details;
@@ -2652,28 +2560,37 @@ public function blogItemStore(Request $request){
     $validated['category_id']       = $request->category_id;
     $validated['admin_id']          = Auth::user()->id;
     $validated['name']              = $name_data;
-    $validated['details']           = $details_data;
-    $validated['slug']              = Str::slug($name_data['language']['en']['name']);
-    $validated['lan_tags']          = $tags_data;
-    $validated['created_at']        = now();
+    $validated['details']            = $details_data;
+    $validated['slug']               = Str::slug($name_data['language']['en']['name']);
+    $validated['lan_tags']           = $tags_data;
+    $validated['created_at']         = now();
 
+    $stagedImagePaths = [];
 
-    // Check Image File is Available or not
-    if($request->hasFile('image')) {
-        $image = get_files_from_fileholder($request,'image');
-        $upload = upload_files_from_path_dynamic($image,'blog');
+    try {
+        $stagedImagePaths = get_files_from_fileholder($request, 'image');
+        $upload = upload_files_from_path_dynamic($stagedImagePaths, 'blog', null, false);
         $validated['image'] = $upload;
-    }
-    try{
-        Blog::create($validated);
-    }catch(Exception $e) {
 
-        return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        // Keep the new image and staged source until Blog::create succeeds.
+        $this->blogMediaReplacement->stage(get_files_path('blog'), $upload);
+
+        DB::transaction(function () use ($validated) {
+            Blog::create($validated);
+        });
+    } catch (\Throwable $exception) {
+        $this->blogMediaReplacement->rollback();
+
+        return back()->with(['error' => [__("Something went wrong! Please try again.")]]); 
     }
+
+    // The record now references the new image; only now clear Fileholder staging.
+    $this->blogMediaReplacement->commit();
+    $this->cleanupBlogFileholderAssets($stagedImagePaths);
 
     return back()->with(['success' => [__("Blog item added successfully!")]]);
-
 }
+
 public function blogEdit($id)
     {
         $page_title = __("Blog Edit");
@@ -2689,12 +2606,10 @@ public function blogEdit($id)
         ));
     }
 public function blogItemUpdate(Request $request) {
-
-
     $validator = Validator::make($request->all(),[
         'category_id'      => 'required|integer',
-        'image'         => 'nullable|image|mimes:png,jpg,jpeg,svg,webp',
-        'target'        => 'required|integer',
+        'image'             => 'nullable|image|mimes:png,jpg,jpeg,svg,webp',
+        'target'            => 'required|integer',
     ]);
 
     $name_filed = [
@@ -2718,32 +2633,71 @@ public function blogItemUpdate(Request $request) {
     $language_wise_details = $this->contentValidate($request,$details_filed);
     $language_wise_tags = $this->contentValidate($request,$tags_filed);
 
-
     $name_data['language'] = $language_wise_name;
     $details_data['language'] = $language_wise_details;
     $tags_data['language'] = $language_wise_tags;
 
     $validated['category_id']        = $request->category_id;
-    $validated['admin_id']        = Auth::user()->id;
-    $validated['name']            = $name_data;
-    $validated['details']           = $details_data;
-    $validated['slug']            = Str::slug($name_data['language']['en']['name']);
-    $validated['lan_tags']          = $tags_data;
-    $validated['created_at']      = now();
+    $validated['admin_id']            = Auth::user()->id;
+    $validated['name']                = $name_data;
+    $validated['details']             = $details_data;
+    $validated['slug']                = Str::slug($name_data['language']['en']['name']);
+    $validated['lan_tags']            = $tags_data;
+    $validated['created_at']          = now();
 
-       // Check Image File is Available or not
-       if($request->hasFile('image')) {
-            $image = get_files_from_fileholder($request,'image');
-            $upload = upload_files_from_path_dynamic($image,'blog',$blog->image);
+    $stagedImagePaths = [];
+
+    try {
+        if ($request->hasFile('image')) {
+            $stagedImagePaths = get_files_from_fileholder($request, 'image');
+            $upload = upload_files_from_path_dynamic($stagedImagePaths, 'blog', null, false);
             $validated['image'] = $upload;
+
+            // Keep the previous image until Blog::update succeeds.
+            $this->blogMediaReplacement->stage(
+                get_files_path('blog'),
+                $upload,
+                $blog->image
+            );
         }
-    try{
-        $blog->update($validated);
-    }catch(Exception $e) {
+
+        DB::transaction(function () use ($blog, $validated) {
+            if (!$blog->update($validated)) {
+                throw new \RuntimeException('Blog update did not persist.');
+            }
+        });
+    } catch (\Throwable $exception) {
+        $this->blogMediaReplacement->rollback();
+
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
+    // The updated record now references the new image; delete the previous image afterwards.
+    $this->blogMediaReplacement->commit();
+    $this->cleanupBlogFileholderAssets($stagedImagePaths);
+
     return back()->with(['success' => [__("Blog item updated successfully!")]]);
+}
+
+private function cleanupBlogFileholderAssets(array $stagedImagePaths): void
+{
+    if ($stagedImagePaths === []) {
+        return;
+    }
+
+    try {
+        if (!delete_files_from_fileholder($stagedImagePaths)) {
+            Log::warning(
+                'Unable to remove staged Fileholder assets after a successful blog media write.',
+                ['files' => $stagedImagePaths]
+            );
+        }
+    } catch (\Throwable $exception) {
+        Log::warning(
+            'Unable to remove staged Fileholder assets after a successful blog media write.',
+            ['exception' => $exception::class]
+        );
+    }
 }
 
 public function blogItemDelete(Request $request) {
@@ -2753,11 +2707,22 @@ public function blogItemDelete(Request $request) {
 
     $blog = Blog::findOrFail($request->target);
 
-    try{
-        $image_link = get_files_path('blog') . '/' . $blog->image;
-        delete_file($image_link);
-        $blog->delete();
-    }catch(Exception $e) {
+    // Retain the image until the blog row has been deleted successfully.
+    $this->blogMediaReplacement->stage(
+        get_files_path('blog'),
+        [],
+        $blog->image
+    );
+
+    try {
+        $this->blogMediaReplacement->persistThenCommit(function () use ($blog): void {
+            DB::transaction(function () use ($blog): void {
+                if (!$blog->delete()) {
+                    throw new \RuntimeException('Blog deletion did not persist.');
+                }
+            });
+        });
+    } catch (\Throwable $exception) {
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
@@ -2817,35 +2782,35 @@ public function blogStatusUpdate(Request $request) {
         $languages = Language::get();
 
         $current_local = get_default_language_code();
-        $validation_rules = [];
-        $language_wise_data = [];
-        foreach($request->all() as $input_name => $input_value) {
-            foreach($languages as $language) {
-                $input_name_check = explode("_",$input_name);
-                $input_lang_code = array_shift($input_name_check);
-                $input_name_check = implode("_",$input_name_check);
-                if($input_lang_code == $language['code']) {
-                    if(array_key_exists($input_name_check,$basic_field_name)) {
-                        $langCode = $language['code'];
-                        if($current_local == $langCode) {
-                            $validation_rules[$input_name] = $basic_field_name[$input_name_check];
-                        }else {
-                            $validation_rules[$input_name] = str_replace("required","nullable",$basic_field_name[$input_name_check]);
-                        }
-                        $language_wise_data[$langCode][$input_name_check] = $input_value;
-                    }
-                    break;
-                }
-            }
-        }
+        $localized_content = LocalizedContentMapper::map(
+            $request->all(),
+            $languages,
+            $current_local,
+            $basic_field_name
+        );
+        $validation_rules = $localized_content['validation_rules'];
+        $language_wise_data = $localized_content['language_wise_data'];
+
         if($modal == null) {
-            $validated = Validator::make($request->all(),$validation_rules)->validate();
+            try {
+                $validated = Validator::make($request->all(),$validation_rules)->validate();
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                throw $exception;
+            }
         }else {
             $validator = Validator::make($request->all(),$validation_rules);
             if($validator->fails()) {
+                $this->mediaReplacements->rollback();
                 return back()->withErrors($validator)->withInput()->with("modal",$modal);
             }
-            $validated = $validator->validate();
+
+            try {
+                $validated = $validator->validate();
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                throw $exception;
+            }
         }
 
         return $language_wise_data;
@@ -2856,17 +2821,35 @@ public function blogStatusUpdate(Request $request) {
      * @param object $request
      * @param string $input_name
      * @param string $old_image
-     * @return boolean|string $upload
+     * @return bool|string|array $upload
      */
     public function imageValidate($request,$input_name,$old_image) {
         if($request->hasFile($input_name)) {
-            $image_validated = Validator::make($request->only($input_name),[
-                $input_name         => "image|mimes:png,jpg,webp,jpeg,svg",
-            ])->validate();
+            $image = [];
 
-            $image = get_files_from_fileholder($request,$input_name);
-            $upload = upload_files_from_path_dynamic($image,'site-section',$old_image);
-            return $upload;
+            try {
+                Validator::make($request->only($input_name),[
+                    $input_name         => "image|mimes:png,jpg,webp,jpeg,svg",
+                ])->validate();
+
+                $image = get_files_from_fileholder($request,$input_name);
+
+                // Keep the previous asset until the section record is persisted.
+                $upload = upload_files_from_path_dynamic($image,'site-section');
+                $this->mediaReplacements->stage(
+                    get_files_path('site-section'),
+                    $upload,
+                    $old_image
+                );
+
+                return $upload;
+            } catch (\Throwable $exception) {
+                $this->mediaReplacements->rollback();
+                if ($image !== []) {
+                    delete_files_from_fileholder($image);
+                }
+                throw $exception;
+            }
         }
 
         return false;
