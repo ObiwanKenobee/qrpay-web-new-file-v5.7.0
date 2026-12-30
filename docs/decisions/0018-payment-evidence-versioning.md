@@ -87,10 +87,12 @@ then verify version *n*.
   does not itself bind a decision to a version; the settlement events record
   each decision and its timestamp.
 - The `down()` migration cannot restore the single-row constraint once version 2
-  exists without deleting history. It therefore fails rather than destroying
-  evidence; rollback is only safe before any resubmission. The successful
-  `down()` path is tested on SQLite; the failing path is a constraint
-  consequence and was not executed.
+  exists without deleting history. It now performs a grouped preflight check and
+  throws a `LogicException` identifying the affected exchange before issuing
+  any schema change. Rollback remains safe only before any resubmission; a
+  forward migration is required after version 2 exists. The refusal path must
+  preserve the composite unique key, self-reference foreign key, and every
+  immutable evidence row.
 - A rejected settlement on an exchange that later closes stays `payment_rejected`.
   `cancelForClosedExchange` does not add a rejected → cancelled edge, so closing
   the exchange does not rewrite the rejection.
@@ -107,5 +109,8 @@ then verify version *n*.
   preserved version-1 row, supersession link, admin history projection,
   resubmission event, and verification of version 2.
 - `PaymentEvidenceVersioningMigrationTest` asserts the composite unique key, the
-  removal of the single-column unique, and a successful `down()` before any
-  resubmission exists.
+  removal of the single-column unique, and a successful `down()` with one
+  evidence version.
+- The M033 regression case creates two linked immutable versions and asserts
+  rollback is refused before DDL, leaving both versions, the composite unique
+  key, and the self-reference foreign key intact.
