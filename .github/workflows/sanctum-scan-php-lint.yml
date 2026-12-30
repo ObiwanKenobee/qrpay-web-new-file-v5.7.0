@@ -111,6 +111,17 @@ jobs:
       - name: Resolve route registry from a migrated database
         run: php artisan route:list --json > /dev/null
 
+      - name: Export API route manifest
+        run: php tools/export-api-route-manifest.php --output=storage/app/api-route-manifest.json
+
+      - name: Upload API route manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-route-manifest
+          path: storage/app/api-route-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Run offline provenance verifier unit tests
         env:
           APP_ENV: testing
